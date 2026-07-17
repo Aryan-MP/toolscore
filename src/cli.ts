@@ -3,6 +3,7 @@ import { Command } from "commander";
 import pc from "picocolors";
 import { connectStdio } from "./mcp/client.js";
 import { createProvider } from "./providers/index.js";
+import { MockProvider } from "./providers/mock.js";
 import { buildTaskSet, generateTemplate, generateWithLlm, toolsetHash } from "./taskgen/generate.js";
 import { loadTaskSet, saveTaskSet } from "./taskgen/store.js";
 import { runTasks } from "./runner.js";
@@ -60,7 +61,9 @@ program
       }
 
       log(`running ${taskSet.tasks.length} tasks…`);
-      const results = await runTasks(taskSet.tasks, conn.tools, provider, 4, (done, total) => {
+      // CLI-harness providers are slow and rate-limited by the subscription; go gentler.
+      const concurrency = provider.name === "claude-code" ? 2 : 4;
+      const results = await runTasks(taskSet.tasks, conn.tools, provider, concurrency, (done, total) => {
         if (!opts.json && (done % 10 === 0 || done === total)) log(`  ${done}/${total}`);
       });
 
@@ -70,6 +73,15 @@ program
         model: provider.model,
         toolCount: conn.tools.length,
       });
+
+      // Leakage check: if a bag-of-words matcher solves the task set, the tasks
+      // leak tool vocabulary and the model's grade is inflated.
+      if (provider.name !== "mock") {
+        log("computing lexical baseline…");
+        const baseline = await runTasks(taskSet.tasks, conn.tools, new MockProvider(), 8);
+        scan.lexicalBaseline =
+          baseline.filter((r) => r.selectionCorrect).length / Math.max(baseline.length, 1);
+      }
 
       if (opts.json) {
         console.log(JSON.stringify(scan, null, 2));

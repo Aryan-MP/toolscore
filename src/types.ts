@@ -57,5 +57,10 @@ export interface ScanResult {
   grade: string;
   confusionPairs: ConfusionPair[];
   noCallCount: number;
+  /**
+   * Selection accuracy of a bag-of-words matcher on the same task set.
+   * High baseline = tasks leak tool vocabulary and the grade is inflated.
+   */
+  lexicalBaseline?: number;
   results: TaskResult[];
 }

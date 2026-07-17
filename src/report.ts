@@ -25,6 +25,18 @@ export function printReport(result: ScanResult): void {
   line(`├─ Tool selection       ${pc.bold(pct(result.selectionAccuracy))}`);
   line(`└─ Parameter accuracy   ${pc.bold(pct(result.parameterAccuracy))}  ${pc.dim("(when the right tool was chosen)")}`);
 
+  if (result.lexicalBaseline !== undefined) {
+    console.log();
+    const b = result.lexicalBaseline;
+    const leaky = b >= 0.6;
+    const msg = `Lexical baseline: ${pct(b)}  ${pc.dim("(bag-of-words matcher on the same tasks)")}`;
+    line(leaky ? pc.yellow(msg) : pc.dim(msg));
+    if (leaky) {
+      line(pc.yellow("⚠ tasks leak tool vocabulary — the grade above is likely inflated."));
+      line(pc.yellow("  Regenerate with --regenerate, or treat this scan as an upper bound."));
+    }
+  }
+
   if (result.noCallCount > 0) {
     console.log();
     line(pc.yellow(`⚠ model called no tool at all on ${result.noCallCount} task(s)`));
