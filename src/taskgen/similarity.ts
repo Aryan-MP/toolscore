@@ -24,7 +24,7 @@ export interface SimilarPair {
 
 /**
  * Rank tool pairs by lexical similarity of name+description. Cheap stand-in
- * for embeddings that needs no API — good enough to aim adversarial tasks
+ * for embeddings that needs no API, good enough to aim adversarial tasks
  * at the pairs most likely to confuse a model.
  */
 export function findConfusablePairs(tools: ToolDef[], topN = 5): SimilarPair[] {

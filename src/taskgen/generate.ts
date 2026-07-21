@@ -19,7 +19,7 @@ const SAMPLE_STRINGS = ["quarterly report", "deployment checklist", "onboarding 
 const SAMPLE_NUMBERS = [3, 12, 42, 7];
 
 /**
- * Deterministic, schema-driven task generation. No model calls — used by the
+ * Deterministic, schema-driven task generation. No model calls; used by the
  * keyless demo and as a floor for the pipeline. Real scans use generateWithLlm.
  */
 export function generateTemplate(tools: ToolDef[], tasksPerTool: number): Task[] {
@@ -58,7 +58,7 @@ const GENERATION_PROMPT = (tool: ToolDef, allTools: ToolDef[], n: number, advers
 You are generating evaluation tasks for an AI agent toolset.
 
 Write ${n} realistic user requests that OBJECTIVELY require the tool "${tool.name}" and no other tool from the list below. Rules:
-- ANTI-LEAKAGE (most important rule): never use the tool's name, nor the distinctive nouns or verbs from its name or description, anywhere in the request. Describe the user's GOAL and SITUATION in the user's own words. If a bag-of-words keyword matcher could route the request to the right tool, the task is a failure. Example: for a create_note tool, "I keep forgetting what we agreed in standups — capture this somewhere for me: ..." is good; "create a note saying ..." is a failure.
+- ANTI-LEAKAGE (most important rule): never use the tool's name, nor the distinctive nouns or verbs from its name or description, anywhere in the request. Describe the user's GOAL and SITUATION in the user's own words. If a bag-of-words keyword matcher could route the request to the right tool, the task is a failure. Example: for a create_note tool, "I keep forgetting what we agreed in standups, capture this somewhere for me: ..." is good; "create a note saying ..." is a failure.
 - The correct tool must be inferable from what the user is trying to accomplish, never from vocabulary overlap.
 - Embed 1-2 concrete parameter values (names, dates, quantities, exact strings in double quotes) that map to the tool's input schema, and record them in expectedParams with the schema's exact property names.
 - The request must be unambiguous: a competent human dispatcher reading all tool descriptions would choose "${tool.name}" with certainty.
@@ -108,7 +108,7 @@ export async function generateWithLlm(
       try {
         raw = await generator.complete(GENERATION_PROMPT(tool, tools, batch.n, batch.adversary));
       } catch (e) {
-        // A dropped batch costs a few tasks, not the scan — but the resulting
+        // A dropped batch costs a few tasks, not the scan, but the resulting
         // task set is incomplete and must not be cached as if it were final.
         console.error(
           `  warning: task generation failed for ${tool.name}: ${e instanceof Error ? e.message : e}`

@@ -22,7 +22,7 @@ export function scoreResults(
 ): ScanResult {
   const total = results.length;
   // Provider errors (timeouts, session limits) are the harness failing, not the
-  // model — they must not count against the model's grade either way.
+  // model; they must not count against the model's grade either way.
   const graded = results.filter((r) => !r.providerError);
   const selected = graded.filter((r) => r.selectionCorrect);
   const selectionAccuracy = graded.length === 0 ? 0 : selected.length / graded.length;

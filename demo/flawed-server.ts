@@ -31,7 +31,7 @@ server.tool(
   async ({ text }) => ok(`content matching ${text}`)
 );
 
-// Flaw 2: create vs add — same verb space, vague nouns.
+// Flaw 2: create vs add, same verb space, vague nouns.
 server.tool(
   "create_note",
   "Create a new item",

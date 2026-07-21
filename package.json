@@ -1,9 +1,18 @@
 {
   "name": "toolscore",
   "version": "0.1.0",
-  "description": "See how real models actually use your MCP tools — selection accuracy, parameter accuracy, confusion pairs, graded A–F.",
+  "description": "See how real models actually use your MCP tools. Selection accuracy, parameter accuracy, confusion pairs, graded A to F.",
   "license": "MIT",
+  "author": "Aryan-MP",
   "type": "module",
+  "homepage": "https://github.com/Aryan-MP/toolscore#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aryan-MP/toolscore.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aryan-MP/toolscore/issues"
+  },
   "bin": {
     "toolscore": "dist/cli.js"
   },

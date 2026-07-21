@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the toolscore standalone binary — no Node.js required.
+# Installs the toolscore standalone binary. No Node.js required.
 # Usage: curl -fsSL https://raw.githubusercontent.com/Aryan-MP/toolscore/main/install.sh | bash
 set -euo pipefail
 
@@ -12,7 +12,7 @@ arch="$(uname -m)"
 case "$os" in
   Linux) platform="linux" ;;
   Darwin) platform="macos" ;;
-  *) echo "error: unsupported OS '$os' — use 'npm install -g toolscore' instead" >&2; exit 1 ;;
+  *) echo "error: unsupported OS '$os'. Use 'npm install -g toolscore' instead" >&2; exit 1 ;;
 esac
 
 case "$arch" in
@@ -42,7 +42,7 @@ curl -fsSL "$checksums_url" -o "$tmp/checksums.txt"
 expected="$(grep "$asset\$" "$tmp/checksums.txt" | cut -d' ' -f1)"
 actual="$(sha256sum "$tmp/toolscore" | cut -d' ' -f1)"
 if [ "$expected" != "$actual" ]; then
-  echo "error: checksum mismatch — download may be corrupted or tampered with" >&2
+  echo "error: checksum mismatch. Download may be corrupted or tampered with" >&2
   echo "  expected: $expected" >&2
   echo "  actual:   $actual" >&2
   exit 1

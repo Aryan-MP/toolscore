@@ -13,11 +13,11 @@ function words(s: string): string[] {
 /**
  * String params get fuzzy matching, not exact equality. A model that answers
  * "Prisma database usage examples" for an expected "database ORM usage
- * examples" got the parameter right in every way that matters — it's a
+ * examples" got the parameter right in every way that matters: it's a
  * reasonable paraphrase of a free-text query, not a wrong value. Exact
  * equality here was producing false negatives that dragged parameter
  * accuracy down for reasons that had nothing to do with tool-use skill.
- * Numbers/booleans still require exact equality — those aren't paraphrasable.
+ * Numbers/booleans still require exact equality; those aren't paraphrasable.
  */
 function stringsMatch(expected: string, actual: string): boolean {
   const e = normalize(expected);
@@ -72,7 +72,7 @@ function toResult(
   };
 }
 
-/** One selectTool call per task — the universal fallback every provider supports. */
+/** One selectTool call per task: the universal fallback every provider supports. */
 async function runUnbatched(
   tasks: Task[],
   tools: ToolDef[],
@@ -103,7 +103,7 @@ async function runUnbatched(
   return results;
 }
 
-/** Groups of `batchSize` tasks per provider call — cuts invocation count for
+/** Groups of `batchSize` tasks per provider call: cuts invocation count for
  * providers that bill per call (e.g. a CLI harness charging one session/call). */
 async function runBatched(
   tasks: Task[],

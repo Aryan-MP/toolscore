@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120">
+  <polygon points="30,34 52.5,47 52.5,73 30,86 7.5,73 7.5,47" fill="none" stroke="#111827" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="90,34 112.5,47 112.5,73 90,86 67.5,73 67.5,47" fill="#0d9488"/>
+  <text x="140" y="80" font-family="ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="52" font-weight="700"><tspan fill="#111827">tool</tspan><tspan fill="#0d9488">score</tspan></text>
+  <rect x="422" y="36" width="15" height="50" fill="#0d9488"/>
+</svg>

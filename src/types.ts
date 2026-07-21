@@ -20,7 +20,7 @@ export interface Task {
 
 export interface TaskSet {
   version: 1;
-  /** Hash of the toolset the tasks were generated for — reproducibility anchor. */
+  /** Hash of the toolset the tasks were generated for: reproducibility anchor. */
   toolsetHash: string;
   generator: string;
   createdAt: string;
@@ -62,7 +62,7 @@ export interface ScanResult {
   score: number;
   grade: string;
   confusionPairs: ConfusionPair[];
-  /** Genuine no-tool-call decisions by the model — excludes provider errors. */
+  /** Genuine no-tool-call decisions by the model. Excludes provider errors. */
   noCallCount: number;
   /** Tasks that failed because the provider errored (not a model mistake). Grade reliability degrades as this grows. */
   errorCount: number;

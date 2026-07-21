@@ -17,7 +17,7 @@ function tokens(text: string): Set<string> {
 
 /**
  * Keyless provider for demos and pipeline tests. Selects tools by naive
- * bag-of-words overlap between the request and each tool's name+description —
+ * bag-of-words overlap between the request and each tool's name+description,
  * which, usefully, exhibits exactly the confusion behavior real models show
  * on vaguely-described, overlapping toolsets.
  */
@@ -57,7 +57,7 @@ export class MockProvider implements Provider {
 
   async complete(): Promise<string> {
     throw new Error(
-      "The mock provider cannot generate tasks — it only exercises the scan pipeline. Task generation for real scans needs a model provider (e.g. --provider anthropic)."
+      "The mock provider cannot generate tasks. It only exercises the scan pipeline. Task generation for real scans needs a model provider (e.g. --provider anthropic)."
     );
   }
 }

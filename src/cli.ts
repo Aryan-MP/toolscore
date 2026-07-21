@@ -13,7 +13,7 @@ import { scoreResults } from "./scoring.js";
 import { printFixReport, printReport } from "./report.js";
 import { applyRewrites, problemTools, proposeRewrites } from "./fix.js";
 import { loadConfig, saveConfig } from "./config.js";
-import { createUi } from "./ui.js";
+import { banner, createUi, MARK } from "./ui.js";
 import type { Ui } from "./ui.js";
 import type { ScanResult, TaskSet, ToolDef } from "./types.js";
 
@@ -22,7 +22,8 @@ const program = new Command();
 program
   .name("toolscore")
   .description("See how real models actually use your MCP tools.")
-  .version("0.1.0");
+  .version("0.1.0")
+  .addHelpText("beforeAll", banner);
 
 interface ScanOpts {
   stdio?: string;
@@ -90,7 +91,7 @@ async function getTaskSet(
     }
     taskSet = buildTaskSet(tools, generator, tasks);
     if (failedBatches > 0) {
-      step.fail(`${failedBatches} generation batch(es) failed — task set incomplete (${tasks.length} tasks)`);
+      step.fail(`${failedBatches} generation batch(es) failed, task set incomplete (${tasks.length} tasks)`);
       return taskSet;
     }
   }
@@ -147,7 +148,7 @@ program
   .command("init")
   .description("Interactively set up defaults for this project (saved to .toolscorerc.json)")
   .action(async () => {
-    clack.intro(pc.bold("toolscore init"));
+    clack.intro(`${pc.cyan(MARK)}  ${pc.bold("toolscore init")}`);
 
     const stdio = await clack.text({
       message: "Command that starts your MCP server (stdio transport)",
@@ -159,9 +160,9 @@ program
     const provider = await clack.select({
       message: "Model provider",
       options: [
-        { value: "anthropic", label: "anthropic", hint: "BYOK — uses ANTHROPIC_API_KEY" },
+        { value: "anthropic", label: "anthropic", hint: "BYOK, uses ANTHROPIC_API_KEY" },
         { value: "claude-code", label: "claude-code", hint: "uses your Claude subscription via the Claude Code CLI" },
-        { value: "mock", label: "mock", hint: "offline, deterministic — for trying the pipeline with no API key" },
+        { value: "mock", label: "mock", hint: "offline and deterministic, for trying the pipeline with no API key" },
       ],
     });
     if (clack.isCancel(provider)) return clack.cancel("Cancelled.");
@@ -179,7 +180,7 @@ program
       tasksPerTool: (tasksPerTool as string) || "4",
     });
 
-    clack.outro(`Saved to ${pc.cyan(path)} — run ${pc.bold("toolscore scan")} any time now.`);
+    clack.outro(`Saved to ${pc.cyan(path)}. Run ${pc.bold("toolscore scan")} any time now.`);
   });
 
 sharedOptions(
@@ -195,7 +196,7 @@ sharedOptions(
   try {
     if (conn.tools.length === 0) {
       connectStep.fail("Server exposed no tools");
-      throw new Error("Server exposed no tools — nothing to score.");
+      throw new Error("Server exposed no tools, nothing to score.");
     }
     connectStep.done(`Discovered ${conn.tools.length} tools`);
 
@@ -224,7 +225,7 @@ sharedOptions(
   const ui = createUi(!!opts.json);
   const provider = createProvider(opts.provider, opts.model);
   if (provider.name === "mock") {
-    throw new Error("`fix` needs a real model to propose rewrites — use --provider anthropic or claude-code.");
+    throw new Error("`fix` needs a real model to propose rewrites. Use --provider anthropic or claude-code.");
   }
 
   ui.intro(pc.bold(`toolscore fix · ${opts.stdio}`));
@@ -233,7 +234,7 @@ sharedOptions(
   try {
     if (conn.tools.length === 0) {
       connectStep.fail("Server exposed no tools");
-      throw new Error("Server exposed no tools — nothing to fix.");
+      throw new Error("Server exposed no tools, nothing to fix.");
     }
     connectStep.done(`Discovered ${conn.tools.length} tools`);
 
@@ -242,7 +243,7 @@ sharedOptions(
     ui.note(`${before.grade} (${before.score}/100)`, "Baseline");
 
     if (problemTools(before).length === 0) {
-      ui.outro("Every task selected the right tool — nothing to fix.");
+      ui.outro("Every task selected the right tool. Nothing to fix.");
       if (opts.json) console.log(JSON.stringify({ before, rewrites: [] }, null, 2));
       else printReport(before);
       return;
@@ -252,7 +253,7 @@ sharedOptions(
     const rewrites = await proposeRewrites(before, conn.tools, provider);
     if (rewrites.length === 0) {
       rewriteStep.fail("The model proposed no usable rewrites");
-      throw new Error("The model proposed no usable rewrites — try rerunning.");
+      throw new Error("The model proposed no usable rewrites. Try rerunning.");
     }
     rewriteStep.done(`${rewrites.length} rewrite(s) proposed`);
 

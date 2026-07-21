@@ -9,7 +9,7 @@ export class AnthropicProvider implements Provider {
   constructor(public model: string = "claude-sonnet-5") {
     if (!process.env.ANTHROPIC_API_KEY) {
       throw new Error(
-        "ANTHROPIC_API_KEY is not set. toolscore is BYOK — export your key, or use --provider mock to try the pipeline without one."
+        "ANTHROPIC_API_KEY is not set. toolscore is BYOK: export your key, or use --provider mock to try the pipeline without one."
       );
     }
     this.client = new Anthropic();

@@ -37,7 +37,7 @@ descriptions side by side can pick the right tool every time. Rules:
 - State precisely WHAT the tool operates on and WHEN to use it.
 - Where two tools overlap, add an explicit boundary in both ("Use this for X; for Y use <other_tool>").
 - Keep each description under 50 words. Do not change tool names or schemas.
-- Preserve the original intent — describe the tool the author built, don't invent behavior.
+- Preserve the original intent: describe the tool the author built, don't invent behavior.
 
 TARGETS (rewrite these):
 ${JSON.stringify(targets.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })), null, 2)}

@@ -1,6 +1,14 @@
 import * as clack from "@clack/prompts";
 import pc from "picocolors";
 
+/** Filled-hex brand mark. The outline/filled pair from the logo reduces to this one glyph in a terminal. */
+export const MARK = "⬢";
+
+/** Two-tile brand lockup for the --help banner: hollow tile, filled tile, wordmark. */
+export function banner(): string {
+  return `\n  ${pc.dim("⬡")}${pc.cyan(MARK)}  ${pc.bold("tool")}${pc.cyan(pc.bold("score"))}\n`;
+}
+
 export interface Step {
   update(msg: string): void;
   done(msg: string): void;
@@ -28,7 +36,7 @@ export function createUi(quiet: boolean): Ui {
   if (quiet) return silentUi;
 
   return {
-    intro: (title) => clack.intro(title),
+    intro: (title) => clack.intro(`${pc.cyan(MARK)}  ${title}`),
     step: (msg) => {
       const s = clack.spinner();
       s.start(msg);

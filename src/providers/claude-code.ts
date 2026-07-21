@@ -4,10 +4,10 @@ import type { Provider, ToolCallResponse } from "./provider.js";
 
 /**
  * Uses the Claude Code CLI (`claude -p`) as the model backend, billed to the
- * user's Claude subscription — no API key required.
+ * user's Claude subscription. No API key required.
  *
- * Honesty note: tool selection here is *prompted* — we show the toolset as JSON
- * and ask for a JSON decision — rather than the native tool-use API. Grades are
+ * Honesty note: tool selection here is *prompted* (we show the toolset as JSON
+ * and ask for a JSON decision) rather than the native tool-use API. Grades are
  * comparable to other claude-code runs, but not directly to raw-API runs; the
  * report labels the model accordingly.
  */
@@ -113,7 +113,7 @@ Reply with ONLY this JSON, no prose, no code fences:
 
   async selectToolBatch(requests: string[], tools: ToolDef[]): Promise<Array<ToolCallResponse | null>> {
     const numbered = requests.map((r, i) => `[${i}] ${r}`).join("\n\n");
-    const prompt = `You are an AI agent. Below are several independent user requests, numbered [0], [1], etc. For EACH one, decide which single tool to call and with what arguments — evaluate every request on its own, as if it were the only one.
+    const prompt = `You are an AI agent. Below are several independent user requests, numbered [0], [1], etc. For EACH one, decide which single tool to call and with what arguments. Evaluate every request on its own, as if it were the only one.
 
 Available tools:
 ${JSON.stringify(tools, null, 2)}
@@ -141,7 +141,7 @@ Reply with ONLY a JSON array of exactly ${requests.length} objects, one per requ
         out[i] = { toolName: item.tool, arguments: item.arguments ?? {} };
       }
     } catch {
-      // Malformed batch reply — every slot stays null (counted as a real miss,
+      // Malformed batch reply: every slot stays null (counted as a real miss,
       // same as a single selectTool call returning nothing parseable).
     }
     return out;

@@ -18,7 +18,7 @@ export function printReport(result: ScanResult): void {
   if (result.errorCount > 0) {
     console.log();
     const ratio = result.errorCount / Math.max(result.taskCount, 1);
-    const msg = `⚠ ${result.errorCount}/${result.taskCount} task(s) failed with a provider error (timeout/rate limit), not a model mistake — excluded from the grade above.`;
+    const msg = `⚠ ${result.errorCount}/${result.taskCount} task(s) failed with a provider error (timeout/rate limit), not a model mistake. Excluded from the grade above.`;
     line(pc.yellow(msg));
     if (ratio >= 0.15) {
       line(pc.yellow("  That's a large enough share that this scan should be treated as unreliable. Re-run once the provider is healthy."));
@@ -32,7 +32,7 @@ export function printReport(result: ScanResult): void {
     const msg = `Lexical baseline: ${pct(b)}  ${pc.dim("(bag-of-words matcher on the same tasks)")}`;
     line(leaky ? pc.yellow(msg) : pc.dim(msg));
     if (leaky) {
-      line(pc.yellow("⚠ tasks leak tool vocabulary — the grade above is likely inflated."));
+      line(pc.yellow("⚠ tasks leak tool vocabulary. The grade above is likely inflated."));
       line(pc.yellow("  Regenerate with --regenerate, or treat this scan as an upper bound."));
     }
   }
@@ -91,7 +91,7 @@ export function printFixReport(before: ScanResult, after: ScanResult, rewrites: 
     const msg = `Lexical baseline: ${pct(before.lexicalBaseline)} → ${pct(after.lexicalBaseline)}`;
     line(jumped ? pc.yellow(msg) : pc.dim(msg));
     if (jumped) {
-      line(pc.yellow("⚠ the new descriptions echo the task vocabulary — part of this gain may be leakage."));
+      line(pc.yellow("⚠ the new descriptions echo the task vocabulary. Part of this gain may be leakage."));
     }
   }
 
