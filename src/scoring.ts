@@ -21,8 +21,11 @@ export function scoreResults(
   meta: Pick<ScanResult, "server" | "provider" | "model" | "toolCount">
 ): ScanResult {
   const total = results.length;
-  const selected = results.filter((r) => r.selectionCorrect);
-  const selectionAccuracy = total === 0 ? 0 : selected.length / total;
+  // Provider errors (timeouts, session limits) are the harness failing, not the
+  // model — they must not count against the model's grade either way.
+  const graded = results.filter((r) => !r.providerError);
+  const selected = graded.filter((r) => r.selectionCorrect);
+  const selectionAccuracy = graded.length === 0 ? 0 : selected.length / graded.length;
   // Parameter accuracy is conditional on correct selection: it isolates
   // "can the model fill the schema" from "can it find the tool".
   const paramEligible = selected.filter((r) => Object.keys(r.task.expectedParams).length > 0);
@@ -33,7 +36,12 @@ export function scoreResults(
 
   const confusion = new Map<string, ConfusionPair>();
   let noCallCount = 0;
+  let errorCount = 0;
   for (const r of results) {
+    if (r.providerError) {
+      errorCount++;
+      continue;
+    }
     if (r.selectionCorrect) continue;
     if (r.calledTool === null) {
       noCallCount++;
@@ -58,6 +66,7 @@ export function scoreResults(
     grade: grade(score),
     confusionPairs: [...confusion.values()].sort((a, b) => b.count - a.count),
     noCallCount,
+    errorCount,
     results,
   };
 }

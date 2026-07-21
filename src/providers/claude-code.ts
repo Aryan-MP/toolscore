@@ -14,6 +14,9 @@ import type { Provider, ToolCallResponse } from "./provider.js";
 export class ClaudeCodeProvider implements Provider {
   name = "claude-code";
   model: string;
+  /** Each -p invocation is billed as a full CLI session against the user's
+   * subscription; batching cuts a 75-task scan from 75 sessions to ~15. */
+  batchSize = 5;
   private cliModel?: string;
 
   constructor(model?: string) {
@@ -106,5 +109,41 @@ Reply with ONLY this JSON, no prose, no code fences:
 
   complete(prompt: string): Promise<string> {
     return this.run(prompt);
+  }
+
+  async selectToolBatch(requests: string[], tools: ToolDef[]): Promise<Array<ToolCallResponse | null>> {
+    const numbered = requests.map((r, i) => `[${i}] ${r}`).join("\n\n");
+    const prompt = `You are an AI agent. Below are several independent user requests, numbered [0], [1], etc. For EACH one, decide which single tool to call and with what arguments — evaluate every request on its own, as if it were the only one.
+
+Available tools:
+${JSON.stringify(tools, null, 2)}
+
+Requests:
+${numbered}
+
+Reply with ONLY a JSON array of exactly ${requests.length} objects, one per request in order, no prose, no code fences:
+[{"index": 0, "tool": "tool_name_or_null", "arguments": {}}, ...]`;
+
+    const raw = await this.run(prompt);
+    const match = raw.match(/\[[\s\S]*\]/);
+    const out: Array<ToolCallResponse | null> = new Array(requests.length).fill(null);
+    if (!match) return out;
+    try {
+      const parsed = JSON.parse(match[0]) as Array<{
+        index?: number;
+        tool?: string | null;
+        arguments?: Record<string, unknown>;
+      }>;
+      for (const item of parsed) {
+        const i = item.index;
+        if (typeof i !== "number" || i < 0 || i >= out.length) continue;
+        if (!item.tool) continue;
+        out[i] = { toolName: item.tool, arguments: item.arguments ?? {} };
+      }
+    } catch {
+      // Malformed batch reply — every slot stays null (counted as a real miss,
+      // same as a single selectTool call returning nothing parseable).
+    }
+    return out;
   }
 }

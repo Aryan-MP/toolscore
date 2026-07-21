@@ -37,6 +37,12 @@ export interface TaskResult {
   /** Only meaningful when selection was correct. */
   paramsCorrect: boolean;
   paramMismatches: string[];
+  /**
+   * Set when calledTool is null because the provider itself failed (timeout,
+   * rate limit, session limit) rather than the model genuinely declining to
+   * call a tool. Scoring and reporting must not blame the model for these.
+   */
+  providerError?: string;
 }
 
 export interface ConfusionPair {
@@ -56,7 +62,10 @@ export interface ScanResult {
   score: number;
   grade: string;
   confusionPairs: ConfusionPair[];
+  /** Genuine no-tool-call decisions by the model — excludes provider errors. */
   noCallCount: number;
+  /** Tasks that failed because the provider errored (not a model mistake). Grade reliability degrades as this grows. */
+  errorCount: number;
   /**
    * Selection accuracy of a bag-of-words matcher on the same task set.
    * High baseline = tasks leak tool vocabulary and the grade is inflated.

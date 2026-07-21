@@ -19,4 +19,13 @@ export interface Provider {
   selectTool(request: string, tools: ToolDef[]): Promise<ToolCallResponse | null>;
   /** Free-form completion, used by the task generator and judge. */
   complete(prompt: string): Promise<string>;
+  /**
+   * Optional: decide tool calls for many requests in one round-trip. Providers
+   * billed per-invocation (e.g. a CLI harness charging one "session" per call)
+   * implement this to cut invocation count roughly batchSize-fold; the runner
+   * falls back to one selectTool call per task when this is absent.
+   */
+  selectToolBatch?(requests: string[], tools: ToolDef[]): Promise<Array<ToolCallResponse | null>>;
+  /** Preferred batch size when selectToolBatch is implemented. */
+  batchSize?: number;
 }

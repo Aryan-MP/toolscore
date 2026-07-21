@@ -74,14 +74,21 @@ Reply with ONLY a JSON array, no prose:
 [{"request": "...", "expectedParams": {"param_name": "value"}}]
 `.trim();
 
+export interface GenerationResult {
+  tasks: Task[];
+  /** Count of generation batches that failed outright (provider error, unparseable reply). */
+  failedBatches: number;
+}
+
 export async function generateWithLlm(
   tools: ToolDef[],
   generator: Provider,
   tasksPerTool: number
-): Promise<Task[]> {
+): Promise<GenerationResult> {
   const confusable = findConfusablePairs(tools);
   const byName = new Map(tools.map((t) => [t.name, t]));
   const tasks: Task[] = [];
+  let failedBatches = 0;
 
   for (const tool of tools) {
     const adversaryName = confusable.find((p) => p.a === tool.name || p.b === tool.name);
@@ -101,13 +108,16 @@ export async function generateWithLlm(
       try {
         raw = await generator.complete(GENERATION_PROMPT(tool, tools, batch.n, batch.adversary));
       } catch (e) {
-        // A dropped batch costs a few tasks, not the scan.
+        // A dropped batch costs a few tasks, not the scan — but the resulting
+        // task set is incomplete and must not be cached as if it were final.
         console.error(
           `  warning: task generation failed for ${tool.name}: ${e instanceof Error ? e.message : e}`
         );
+        failedBatches++;
         continue;
       }
       const parsed = extractJsonArray(raw);
+      if (parsed.length === 0) failedBatches++;
       for (const item of parsed) {
         if (typeof item.request !== "string" || item.request.length < 10) continue;
         tasks.push({
@@ -120,7 +130,7 @@ export async function generateWithLlm(
       }
     }
   }
-  return tasks;
+  return { tasks, failedBatches };
 }
 
 function extractJsonArray(raw: string): Array<{ request?: unknown; expectedParams?: unknown }> {
