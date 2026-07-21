@@ -23,6 +23,9 @@ npm install -g toolscore
 ## Quick start
 
 ```bash
+# Optional: interactive setup, saves defaults to .toolscorerc.json
+npx toolscore init
+
 # Scan your MCP server (BYOK — uses your ANTHROPIC_API_KEY)
 npx toolscore scan --stdio "node ./my-mcp-server.js"
 
@@ -35,6 +38,8 @@ npm run demo
 # Then let a model rewrite the descriptions it got wrong — and prove the delta
 npx toolscore fix --stdio "node ./my-mcp-server.js" --provider claude-code
 ```
+
+`scan` and `fix` show live progress (connecting → generating tasks → running → scoring) and print nothing but clean JSON on stdout when run with `--json`, so they're safe to pipe in CI.
 
 Real output from a real model (Claude, via `--provider claude-code`) scanning the bundled demo server:
 
@@ -82,10 +87,11 @@ Generated task sets are cached in `.toolscore/`, keyed by a hash of your toolset
 ## CLI reference
 
 ```
+toolscore init                        interactive setup — saves defaults to .toolscorerc.json
 toolscore scan --stdio "<command>"    benchmark the toolset, print the graded report
 toolscore fix  --stdio "<command>"    propose description rewrites and verify them
 
-  --stdio <command>      command that starts your MCP server (stdio transport)   [required]
+  --stdio <command>      command that starts your MCP server (stdio transport)   [required unless set by `init`]
   --provider <name>      anthropic | claude-code | mock       (default: anthropic)
   --model <id>           model id for the provider            (default: provider's default)
   --tasks-per-tool <n>   tasks generated per tool             (default: 4)

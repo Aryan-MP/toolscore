@@ -6,22 +6,11 @@ function pct(n: number): string {
   return `${Math.round(n * 100)}%`;
 }
 
-function gradeColor(grade: string): (s: string) => string {
-  if (grade.startsWith("A")) return pc.green;
-  if (grade.startsWith("B")) return pc.cyan;
-  if (grade.startsWith("C")) return pc.yellow;
-  return pc.red;
-}
-
 export function printReport(result: ScanResult): void {
-  const color = gradeColor(result.grade);
   const line = (s = "") => console.log(`  ${s}`);
 
   console.log();
-  line(pc.bold(`toolscore · ${result.server}`));
   line(pc.dim(`${result.toolCount} tools · ${result.taskCount} tasks · ${result.provider}/${result.model}`));
-  console.log();
-  line(color(pc.bold(`  Grade: ${result.grade}  (${result.score}/100)`)));
   console.log();
   line(`├─ Tool selection       ${pc.bold(pct(result.selectionAccuracy))}`);
   line(`└─ Parameter accuracy   ${pc.bold(pct(result.parameterAccuracy))}  ${pc.dim("(when the right tool was chosen)")}`);
