@@ -1,5 +1,5 @@
 {
-  "name": "toolscore",
+  "name": "@aryan-mp/toolscore",
   "version": "0.1.0",
   "description": "See how real models actually use your MCP tools. Selection accuracy, parameter accuracy, confusion pairs, graded A to F.",
   "license": "MIT",
