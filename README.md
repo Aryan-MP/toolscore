@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@aryan-mp/toolscore"><img alt="npm version" src="https://img.shields.io/npm/v/%40aryan-mp%2Ftoolscore.svg"></a>
+  <a href="https://www.npmjs.com/package/@aryan_mangod/toolscore"><img alt="npm version" src="https://img.shields.io/npm/v/%40aryan_mangod%2Ftoolscore.svg"></a>
   <a href="https://github.com/Aryan-MP/toolscore/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Aryan-MP/toolscore?sort=semver"></a>
   <a href="https://github.com/Aryan-MP/toolscore/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-informational.svg"></a>
 </p>
@@ -29,26 +29,26 @@ The teams who fix this today do it by hand: building custom eval harnesses, iter
 curl -fsSL https://raw.githubusercontent.com/Aryan-MP/toolscore/main/install.sh | bash
 
 # Or, if you are already in a Node/npm project
-npm install -g @aryan-mp/toolscore
+npm install -g @aryan_mangod/toolscore
 ```
 
 ## Quick start
 
 ```bash
 # Optional: interactive setup, saves defaults to .toolscorerc.json
-npx @aryan-mp/toolscore init
+npx @aryan_mangod/toolscore init
 
 # Scan your MCP server (BYOK, uses your ANTHROPIC_API_KEY)
-npx @aryan-mp/toolscore scan --stdio "node ./my-mcp-server.js"
+npx @aryan_mangod/toolscore scan --stdio "node ./my-mcp-server.js"
 
 # No API key? Use your Claude subscription via the Claude Code CLI
-npx @aryan-mp/toolscore scan --stdio "node ./my-mcp-server.js" --provider claude-code
+npx @aryan_mangod/toolscore scan --stdio "node ./my-mcp-server.js" --provider claude-code
 
 # Or try the pipeline against the bundled flawed demo server, fully offline
 npm run demo
 
 # Then let a model rewrite the descriptions it got wrong, and prove the delta
-npx @aryan-mp/toolscore fix --stdio "node ./my-mcp-server.js" --provider claude-code
+npx @aryan_mangod/toolscore fix --stdio "node ./my-mcp-server.js" --provider claude-code
 ```
 
 `scan` and `fix` show live progress (connecting, generating tasks, running, scoring) and print nothing but clean JSON on stdout when run with `--json`, so they are safe to pipe in CI.
