@@ -166,7 +166,7 @@ npm run demo      # end-to-end scan of the flawed demo server, no API key needed
 npx tsx src/cli.ts scan --stdio "..." --provider anthropic
 ```
 
-Requires Node 20 or later.
+Requires Node 22.12 or later.
 
 ### Building standalone binaries
 

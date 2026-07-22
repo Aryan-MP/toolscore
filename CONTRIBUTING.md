@@ -8,7 +8,7 @@ npm run build
 npm run demo
 ```
 
-Requires Node 20 or later. [Bun](https://bun.sh) is only needed if you are building standalone binaries.
+Requires Node 22.12 or later. [Bun](https://bun.sh) is only needed if you are building standalone binaries.
 
 ## Project layout
 
