@@ -86,3 +86,11 @@ test("batches keep task order, and a failed batch only affects its own tasks", a
 test("an empty task set gives no results", async () => {
   assert.deepEqual(await runTasks([], [], provider(async () => null)), []);
 });
+
+test("lists and objects are compared by content", async () => {
+  assert.deepEqual(await mismatches({ tags: ["Bug", "ui"] }, { tags: ["bug", "ui"] }), []);
+  assert.deepEqual(await mismatches({ range: { from: 1 } }, { range: { from: 1, to: 9 } }), []);
+  assert.equal((await mismatches({ range: { from: 1 } }, { range: { from: 2 } })).length, 1);
+  assert.equal((await mismatches({ range: { from: 1 } }, { range: null })).length, 1);
+  assert.equal((await mismatches({ tags: ["bug", "ui"] }, { tags: ["bug"] })).length, 1);
+});

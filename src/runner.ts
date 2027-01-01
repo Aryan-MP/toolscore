@@ -33,6 +33,24 @@ function stringsMatch(expected: string, actual: string): boolean {
   return overlap / eTok.size >= 0.6;
 }
 
+/** Generated labels can hold lists and objects too, whatever the tool's schema asks for. */
+function valuesMatch(expected: unknown, actual: unknown): boolean {
+  if (typeof expected === "string" && typeof actual === "string") return stringsMatch(expected, actual);
+  if (Array.isArray(expected)) {
+    return (
+      Array.isArray(actual) &&
+      actual.length === expected.length &&
+      expected.every((value, i) => valuesMatch(value, actual[i]))
+    );
+  }
+  if (typeof expected === "object" && expected !== null) {
+    if (typeof actual !== "object" || actual === null) return false;
+    const fields = actual as Record<string, unknown>;
+    return Object.entries(expected).every(([key, value]) => valuesMatch(value, fields[key]));
+  }
+  return normalize(actual) === normalize(expected);
+}
+
 function checkParams(task: Task, args: Record<string, unknown>): { ok: boolean; mismatches: string[] } {
   const mismatches: string[] = [];
   for (const [key, expected] of Object.entries(task.expectedParams)) {
@@ -41,11 +59,7 @@ function checkParams(task: Task, args: Record<string, unknown>): { ok: boolean; 
       mismatches.push(`${key}: missing (expected ${JSON.stringify(expected)})`);
       continue;
     }
-    const matches =
-      typeof expected === "string" && typeof actual === "string"
-        ? stringsMatch(expected, actual)
-        : normalize(actual) === normalize(expected);
-    if (!matches) {
+    if (!valuesMatch(expected, actual)) {
       mismatches.push(`${key}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
     }
   }
