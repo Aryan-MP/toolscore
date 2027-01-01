@@ -119,7 +119,7 @@ export async function generateWithLlm(
       const parsed = extractJsonArray(raw);
       if (parsed.length === 0) failedBatches++;
       for (const item of parsed) {
-        if (typeof item.request !== "string" || item.request.length < 10) continue;
+        if (typeof item?.request !== "string" || item.request.length < 10) continue;
         tasks.push({
           id: randomUUID().slice(0, 8),
           request: item.request,
@@ -133,7 +133,7 @@ export async function generateWithLlm(
   return { tasks, failedBatches };
 }
 
-function extractJsonArray(raw: string): Array<{ request?: unknown; expectedParams?: unknown }> {
+function extractJsonArray(raw: string): Array<{ request?: unknown; expectedParams?: unknown } | null> {
   const match = raw.match(/\[[\s\S]*\]/);
   if (!match) return [];
   try {

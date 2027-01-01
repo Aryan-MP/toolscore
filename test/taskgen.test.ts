@@ -101,3 +101,9 @@ test("an unreadable or failed generation reply is counted, not fatal", async (t)
   assert.deepEqual(tasks, []);
   assert.equal(failedBatches, 3);
 });
+
+test("unusable items in a generation reply are skipped", async () => {
+  const reply = '[null, 7, {"request": "short"}, {"request": "a long enough request"}]';
+  const { tasks } = await generateWithLlm([weather], generator(() => reply), 1);
+  assert.deepEqual(tasks.map((t) => [t.request, t.expectedParams]), [["a long enough request", {}]]);
+});
