@@ -53,26 +53,22 @@ npx @aryan_mangod/toolscore fix --stdio "node ./my-mcp-server.js" --provider cla
 
 `scan` and `fix` show live progress (connecting, generating tasks, running, scoring) and print nothing but clean JSON on stdout when run with `--json`, so they are safe to pipe in CI.
 
-Real output from a real model (Claude, via `--provider claude-code`) scanning the bundled demo server:
+## Measured results
 
+The bundled demo server has three planted flaws: three near-identical search tools, a vague note/document split, and two user-lookup tools with interchangeable descriptions. Two Claude models on it, 1 January 2027, one run each, 28 tasks:
+
+| Model | Grade | Right tool | Right parameters | Mixed up |
+|---|---|---|---|---|
+| Opus 5.6 | A (100/100) | 28 of 28 | 100% | nothing |
+| Haiku 5.5 | A- (91/100) | 24 of 28 | 100% | `search_docs` and `search_kb` (3 times), `fetch_account` with `search_docs` (once) |
+
+**What this says:** a strong model can work around bad descriptions, so a good grade means "this model copes", not "the descriptions are good". Scan with the smallest model that will use your server.
+
+**Limits of these numbers:** one run per model on seven tools, and each model wrote its own 28 tasks, so the two rows are not a strict comparison. Raw output is in [`results/`](results/). To repeat it:
+
+```bash
+npx tsx src/cli.ts scan --stdio "tsx demo/flawed-server.ts" --provider claude-code --model claude-haiku-5-5 --json
 ```
-  toolscore · tsx demo/flawed-server.ts
-  7 tools · 21 tasks · claude-code/default-prompted
-
-    Grade: B+  (89/100)
-
-  ├─ Tool selection       86%
-  └─ Parameter accuracy   94%  (when the right tool was chosen)
-
-  Lexical baseline: 0%  (bag-of-words matcher on the same tasks)
-
-  Confusion pairs  (expected → actually called)
-    find_content → search_docs  ×1
-    add_document → create_note  ×1
-    get_user → fetch_account    ×1
-```
-
-The demo server has three deliberately planted flaws: three near-identical search tools, a vague note/document split, and two user-lookup tools with interchangeable descriptions. The model stumbled on **exactly those three**.
 
 ## How it works
 
@@ -86,7 +82,7 @@ The demo server has three deliberately planted flaws: three near-identical searc
 A tool benchmark can silently flatter you: if generated tasks reuse your tools' vocabulary ("search the docs for…" leading to `search_docs`), any model passes by keyword matching and the grade means nothing. toolscore defends against this two ways:
 
 - Task generation is **anti-leakage by instruction**: tasks describe the user's goal in the user's own words and must never echo a tool's name or distinctive vocabulary.
-- Every scan also runs a **bag-of-words matcher** over the same tasks. If that dumb baseline scores high, the report warns you that the grade is inflated. (On the demo scan above: model 86%, baseline 0%. The tasks genuinely require understanding intent.)
+- Every scan also runs a **bag-of-words matcher** over the same tasks. If that dumb baseline scores high, the report warns you that the grade is inflated. (In the Haiku run above: model 86%, baseline 4%.)
 
 ### `toolscore fix`
 
