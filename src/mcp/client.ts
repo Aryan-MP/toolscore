@@ -31,15 +31,21 @@ export async function connectStdio(commandLine: string, timeoutMs = 60_000): Pro
   const client = new Client({ name: "toolscore", version: "0.1.0" });
   const deadline = Date.now() + timeoutMs;
   const remaining = () => ({ timeout: Math.max(1, deadline - Date.now()) });
-  let tools: ToolDef[];
+  const tools: ToolDef[] = [];
   try {
     await client.connect(transport, remaining());
-    const listed = await client.listTools(undefined, remaining());
-    tools = listed.tools.map((t) => ({
-      name: t.name,
-      description: t.description ?? "",
-      inputSchema: (t.inputSchema as Record<string, unknown>) ?? { type: "object" },
-    }));
+    let cursor: string | undefined;
+    do {
+      const page = await client.listTools({ cursor }, remaining());
+      for (const t of page.tools) {
+        tools.push({
+          name: t.name,
+          description: t.description ?? "",
+          inputSchema: (t.inputSchema as Record<string, unknown>) ?? { type: "object" },
+        });
+      }
+      cursor = page.nextCursor;
+    } while (cursor);
   } catch (err) {
     await transport.close();
     const reason = err instanceof Error ? err.message : String(err);

@@ -38,3 +38,9 @@ test("CLI: servers that cannot start or exit early give an error that names the 
     assert.ok(result.stderr.includes(`Could not get the tool list from MCP server ${command}: `), result.stderr);
   }
 });
+
+test("all pages of the tool list are read", async () => {
+  const conn = await connectStdio(fixtureServer("paged"));
+  await conn.close();
+  assert.deepEqual(conn.tools.map((tool) => tool.name), ["first_tool", "second_tool"]);
+});
