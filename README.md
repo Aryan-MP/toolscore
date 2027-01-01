@@ -122,15 +122,13 @@ The npm package and the release binaries are still the older 0.1.0, which works 
 ## How it works
 
 ```mermaid
-flowchart LR
-    S["Your MCP server"] -- "tool list only" --> T["toolscore"]
-    T -- "one tool at a time" --> W["Writer model<br/>writes requests"]
-    W -- "requests with a known answer" --> M["Model under test"]
-    T -- "the same tool list" --> R["Recorder<br/>runs nothing"]
-    M <-- "real tool calls" --> R
+flowchart TB
+    S["Your MCP server"] -- "tool list, nothing else" --> W["Writer model<br/>writes requests with a known answer"]
+    W --> M["Model under test"]
+    M <-- "real tool calls" --> R["Stand-in<br/>same tools, runs nothing"]
     R --> J["Every call is judged"]
     J --> P["Report"]
-    J -- "fix: half of the requests" --> D["Writer model<br/>rewrites descriptions"]
+    J -- "fix: failures from one half" --> D["Writer model<br/>rewrites descriptions"]
     D -- "tested on the other half" --> M
 ```
 
