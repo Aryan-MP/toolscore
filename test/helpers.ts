@@ -26,10 +26,10 @@ export interface CliResult {
   stderr: string;
 }
 
-/** Runs the real CLI in `cwd`. The environment has no API key. */
+/** Runs the real CLI in `cwd`, without an API key and without colours, which CI services turn on. */
 export function runCli(args: string[], cwd: string, env: NodeJS.ProcessEnv = {}): Promise<CliResult> {
   return new Promise((resolve, reject) => {
-    const childEnv: NodeJS.ProcessEnv = { ...process.env, ...env };
+    const childEnv: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1", ...env };
     delete childEnv.ANTHROPIC_API_KEY;
     const child = spawn(process.execPath, ["--import", TSX, path("../src/cli.ts"), ...args], {
       cwd,
