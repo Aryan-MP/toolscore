@@ -12,7 +12,7 @@ arch="$(uname -m)"
 case "$os" in
   Linux) platform="linux" ;;
   Darwin) platform="macos" ;;
-  *) echo "error: unsupported OS '$os'. Use 'npm install -g toolscore' instead" >&2; exit 1 ;;
+  *) echo "error: unsupported OS '$os'. Use 'npm install -g @aryan_mangod/toolscore' instead" >&2; exit 1 ;;
 esac
 
 case "$arch" in
@@ -39,8 +39,22 @@ echo "downloading ${asset} (${version})..."
 curl -fsSL "$url" -o "$tmp/toolscore"
 curl -fsSL "$checksums_url" -o "$tmp/checksums.txt"
 
-expected="$(grep "$asset\$" "$tmp/checksums.txt" | cut -d' ' -f1)"
-actual="$(sha256sum "$tmp/toolscore" | cut -d' ' -f1)"
+# Not every macOS version has sha256sum; shasum ships with all of them.
+if command -v sha256sum >/dev/null; then
+  hash_cmd="sha256sum"
+elif command -v shasum >/dev/null; then
+  hash_cmd="shasum -a 256"
+else
+  echo "error: needs sha256sum or shasum to verify the download" >&2
+  exit 1
+fi
+
+expected="$(grep "$asset\$" "$tmp/checksums.txt" | cut -d' ' -f1 || true)"
+if [ -z "$expected" ]; then
+  echo "error: no checksum published for $asset" >&2
+  exit 1
+fi
+actual="$($hash_cmd "$tmp/toolscore" | cut -d' ' -f1)"
 if [ "$expected" != "$actual" ]; then
   echo "error: checksum mismatch. Download may be corrupted or tampered with" >&2
   echo "  expected: $expected" >&2

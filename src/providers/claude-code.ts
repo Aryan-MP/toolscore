@@ -2,6 +2,11 @@ import { spawn } from "node:child_process";
 import type { ToolDef } from "../types.js";
 import type { Provider, ToolCallResponse } from "./provider.js";
 
+/** The prompt says "tool_name_or_null", so some replies hold the text "null". */
+function isCall(tool: string | null | undefined): tool is string {
+  return !!tool && tool !== "null";
+}
+
 /**
  * Uses the Claude Code CLI (`claude -p`) as the model backend, billed to the
  * user's Claude subscription. No API key required.
@@ -56,8 +61,8 @@ export class ClaudeCodeProvider implements Provider {
         child.kill();
         reject(new Error("claude CLI timed out after 180s"));
       }, 180_000);
-      child.stdout.on("data", (d) => (out += d));
-      child.stderr.on("data", (d) => (err += d));
+      child.stdout.setEncoding("utf8").on("data", (d) => (out += d));
+      child.stderr.setEncoding("utf8").on("data", (d) => (err += d));
       child.on("error", (e) => {
         clearTimeout(timer);
         reject(
@@ -76,6 +81,8 @@ export class ClaudeCodeProvider implements Provider {
             )
           );
       });
+      // EPIPE when the CLI exits before reading the whole prompt. "close" reports the outcome.
+      child.stdin.on("error", () => {});
       child.stdin.write(prompt);
       child.stdin.end();
     });
@@ -100,7 +107,7 @@ Reply with ONLY this JSON, no prose, no code fences:
     if (!match) return null;
     try {
       const parsed = JSON.parse(match[0]) as { tool?: string | null; arguments?: Record<string, unknown> };
-      if (!parsed.tool) return null;
+      if (!isCall(parsed.tool)) return null;
       return { toolName: parsed.tool, arguments: parsed.arguments ?? {} };
     } catch {
       return null;
@@ -133,11 +140,11 @@ Reply with ONLY a JSON array of exactly ${requests.length} objects, one per requ
         index?: number;
         tool?: string | null;
         arguments?: Record<string, unknown>;
-      }>;
+      } | null>;
       for (const item of parsed) {
-        const i = item.index;
-        if (typeof i !== "number" || i < 0 || i >= out.length) continue;
-        if (!item.tool) continue;
+        const i = item?.index;
+        if (!item || typeof i !== "number" || i < 0 || i >= out.length) continue;
+        if (!isCall(item.tool)) continue;
         out[i] = { toolName: item.tool, arguments: item.arguments ?? {} };
       }
     } catch {

@@ -1,7 +1,7 @@
 /**
  * A deliberately flawed MCP server: overlapping tools, vague descriptions,
- * ambiguous parameter names. Exists so `npm run demo` shows a bad grade
- * in 60 seconds without pointing toolscore at anyone's real server.
+ * ambiguous parameter names. Exists so `npm run demo` shows confusion
+ * pairs in seconds without pointing toolscore at anyone's real server.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";

@@ -1,0 +1,535 @@
+{
+  "server": "tsx demo/flawed-server.ts",
+  "provider": "claude-code",
+  "model": "claude-haiku-5-5-prompted",
+  "toolCount": 7,
+  "taskCount": 28,
+  "selectionAccuracy": 0.8571428571428571,
+  "parameterAccuracy": 1,
+  "score": 91,
+  "grade": "A-",
+  "confusionPairs": [
+    {
+      "expected": "search_docs",
+      "actual": "search_kb",
+      "count": 2
+    },
+    {
+      "expected": "search_kb",
+      "actual": "search_docs",
+      "count": 1
+    },
+    {
+      "expected": "fetch_account",
+      "actual": "search_docs",
+      "count": 1
+    }
+  ],
+  "noCallCount": 0,
+  "errorCount": 0,
+  "results": [
+    {
+      "task": {
+        "id": "94509e35",
+        "request": "Before Thursday's vendor call I need to recall what we wrote in the Payments Migration Plan about the cutover window. Can you pull up the passage that covers the \"Payments Migration Plan cutover window\"?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Payments Migration Plan cutover window"
+        }
+      },
+      "calledTool": "search_docs",
+      "calledArgs": {
+        "query": "Payments Migration Plan cutover window"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "3a931dfc",
+        "request": "Legal is asking for the exact wording of the clause on data residency exceptions in the vendor agreement we signed with Northwind Logistics in March 2026. Can you locate that clause for me using \"Northwind Logistics data residency exceptions\"?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Northwind Logistics data residency exceptions"
+        }
+      },
+      "calledTool": "search_docs",
+      "calledArgs": {
+        "query": "Northwind Logistics data residency exceptions"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "92cc7702",
+        "request": "Before I send the client our draft contract, I need to confirm what our onboarding handbook says about backups. Can you pull up the passage on \"data retention period for backups\" so I can match the wording exactly?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "data retention period for backups"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "calledTool": "search_kb",
+      "calledArgs": {
+        "query": "data retention period for backups"
+      },
+      "selectionCorrect": false,
+      "paramsCorrect": false,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "b09e1d6e",
+        "request": "A new engineer on the platform team asked how we handle key rotation for our service accounts. Can you look up what the runbook says about \"rotating service account credentials\" so I can send them the steps?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "rotating service account credentials"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "calledTool": "search_kb",
+      "calledArgs": {
+        "query": "rotating service account credentials"
+      },
+      "selectionCorrect": false,
+      "paramsCorrect": false,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "941166d1",
+        "request": "Our field technicians keep hitting error code \"E4017\" when the sync agent starts on Windows laptops. Pull up the troubleshooting steps we already have for that code so I can send the fix to the team before the 3pm dispatch.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "E4017 sync agent Windows troubleshooting"
+        }
+      },
+      "calledTool": "search_kb",
+      "calledArgs": {
+        "query": "E4017 sync agent Windows troubleshooting"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "559d2669",
+        "request": "A customer in Canada wants to know how long they have to ask for a refund on an annual plan. Before I reply, I need the exact wording from our internal policy articles on the annual plan refund window for Canada.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "annual plan refund window Canada"
+        }
+      },
+      "calledTool": "search_kb",
+      "calledArgs": {
+        "query": "annual plan refund window Canada"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "f82da24f",
+        "request": "Our support agent keeps getting asked why the Contoso VPN drops after 20 minutes on macOS. Could you pull up what our internal troubleshooting articles say about that? Use the exact phrase \"VPN drops after 20 minutes\" as the lookup text.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "VPN drops after 20 minutes"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "calledTool": "search_kb",
+      "calledArgs": {
+        "query": "VPN drops after 20 minutes"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "f552dedb",
+        "request": "Before I reply to Priya's ticket about her expense reimbursement being late, I need our internal policy write-ups that mention \"reimbursement delay\" pulled together so I can cite the right one.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "reimbursement delay"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "calledTool": "search_docs",
+      "calledArgs": {
+        "query": "reimbursement delay"
+      },
+      "selectionCorrect": false,
+      "paramsCorrect": false,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "a9186076",
+        "request": "Before the board meeting I need to double-check something I half-remember someone writing last month. Pull up everything that mentions the exact phrase \"Q3 churn spike\" so I can see what was said and the numbers behind it.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Q3 churn spike"
+        }
+      },
+      "calledTool": "find_content",
+      "calledArgs": {
+        "text": "Q3 churn spike"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "60db41d8",
+        "request": "Our finance lead keeps referring to \"vendor consolidation savings\" in meetings, but I can't find where the figures came from. Can you bring up every entry that talks about \"vendor consolidation savings\" so I can cross-check the numbers before Friday?",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "vendor consolidation savings"
+        }
+      },
+      "calledTool": "find_content",
+      "calledArgs": {
+        "text": "vendor consolidation savings"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "4ab1e935",
+        "request": "Legal says the phrase \"Net-45 payment window\" was quietly edited out of one of our vendor agreements last week. Before the audit on Monday, I need every place in our workspace where that exact wording still lives, across everything we've stored, so I can check which copies are stale.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Net-45 payment window"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "calledTool": "find_content",
+      "calledArgs": {
+        "text": "Net-45 payment window"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "1b6f4ce7",
+        "request": "The board deck goes out tomorrow and I need to confirm the number is consistent everywhere. Pull up every item in our records that quotes \"churn rate Q3 2026 revision\" so I can compare the versions before anything is sent.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "churn rate Q3 2026 revision"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "calledTool": "find_content",
+      "calledArgs": {
+        "text": "churn rate Q3 2026 revision"
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "c680982c",
+        "request": "I keep forgetting what we agreed in standups, so jot this down somewhere I can pull it up later: a heading \"Standup decisions 2027-01-02\" and the line \"Agreed to ship the billing export by Jan 15 and move the docs freeze to Jan 9.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Standup decisions 2027-01-02",
+          "body": "Agreed to ship the billing export by Jan 15 and move the docs freeze to Jan 9."
+        }
+      },
+      "calledTool": "create_note",
+      "calledArgs": {
+        "title": "Standup decisions 2027-01-02",
+        "body": "Agreed to ship the billing export by Jan 15 and move the docs freeze to Jan 9."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "0d0eb0f2",
+        "request": "Our vendor call just ended and I don't want the pricing terms to slip away. Keep a short record in my workspace titled \"Acme call 2027-01-04\" that says \"Acme confirmed a 12% discount if we sign before Feb 1.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Acme call 2027-01-04",
+          "body": "Acme confirmed a 12% discount if we sign before Feb 1."
+        }
+      },
+      "calledTool": "create_note",
+      "calledArgs": {
+        "title": "Acme call 2027-01-04",
+        "body": "Acme confirmed a 12% discount if we sign before Feb 1."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "a97b5a6f",
+        "request": "Priya and I just agreed on the release freeze in standup, and I don't want to lose the details before Monday. Save a short personal memo titled \"Release freeze agreed with Priya\" with the body \"Freeze starts Jan 8; hotfixes only after code review; Priya owns the rollback plan.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Release freeze agreed with Priya",
+          "body": "Freeze starts Jan 8; hotfixes only after code review; Priya owns the rollback plan."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "calledTool": "create_note",
+      "calledArgs": {
+        "title": "Release freeze agreed with Priya",
+        "body": "Freeze starts Jan 8; hotfixes only after code review; Priya owns the rollback plan."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "eb5eec63",
+        "request": "Before my call with the accountant next week, I want a quick personal jotting of what to ask her. Add it to my files under the title \"Questions for accountant on Q4 estimates\" with the body \"Ask whether the home office deduction applies; confirm the January 15 estimated payment date.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Questions for accountant on Q4 estimates",
+          "body": "Ask whether the home office deduction applies; confirm the January 15 estimated payment date."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "calledTool": "create_note",
+      "calledArgs": {
+        "title": "Questions for accountant on Q4 estimates",
+        "body": "Ask whether the home office deduction applies; confirm the January 15 estimated payment date."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "130884fe",
+        "request": "Our finance team keeps asking where the month-end expense cutoff rules live. Please store them in our company's shared records under the title \"Q1 2027 Expense Cutoff Rules\", with this text: \"Expenses must be submitted by the 5th business day after month end. Late claims roll into the next reimbursement cycle.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Q1 2027 Expense Cutoff Rules",
+          "content": "Expenses must be submitted by the 5th business day after month end. Late claims roll into the next reimbursement cycle."
+        }
+      },
+      "calledTool": "add_document",
+      "calledArgs": {
+        "name": "Q1 2027 Expense Cutoff Rules",
+        "content": "Expenses must be submitted by the 5th business day after month end. Late claims roll into the next reimbursement cycle."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "74361fb5",
+        "request": "Our field engineers start the Denver rollout next week and need the site visit checklist on file for them. Title it \"Denver Rollout Site Visit Checklist\" and set its text to \"1. Confirm switch firmware is version 4.2. 2. Photograph every rack label. 3. Get sign-off from the site lead.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Denver Rollout Site Visit Checklist",
+          "content": "1. Confirm switch firmware is version 4.2. 2. Photograph every rack label. 3. Get sign-off from the site lead."
+        }
+      },
+      "calledTool": "add_document",
+      "calledArgs": {
+        "name": "Denver Rollout Site Visit Checklist",
+        "content": "1. Confirm switch firmware is version 4.2. 2. Photograph every rack label. 3. Get sign-off from the site lead."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "43dda8fd",
+        "request": "Our Q2 hires keep asking where their first-week tasks are, and the list is scattered across chat threads. File this away under the title \"Q2 Onboarding Checklist\" with the body \"Day 1: laptop setup, VPN access. Day 3: security training.\" so everyone can find it in one place.",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Q2 Onboarding Checklist",
+          "content": "Day 1: laptop setup, VPN access. Day 3: security training."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "calledTool": "add_document",
+      "calledArgs": {
+        "name": "Q2 Onboarding Checklist",
+        "content": "Day 1: laptop setup, VPN access. Day 3: security training."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "18da74fa",
+        "request": "Support agents keep pinging me for the refund wording. Store the text below in our shared drive under the name \"Refund Policy v3\": \"Refunds are issued within 14 days of purchase, to the original payment method.\" That way they can pull it up themselves.",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Refund Policy v3",
+          "content": "Refunds are issued within 14 days of purchase, to the original payment method."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "calledTool": "add_document",
+      "calledArgs": {
+        "name": "Refund Policy v3",
+        "content": "Refunds are issued within 14 days of purchase, to the original payment method."
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "62c27e05",
+        "request": "I'm drafting the welcome note for our new hires and need to confirm who is on the list. Pull up the record for staff number 4172 so I can check their display name and team before I write the greeting.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 4172
+        }
+      },
+      "calledTool": "get_user",
+      "calledArgs": {
+        "id": 4172
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "3e9bec13",
+        "request": "Before I reassign the on-call rota, I want to verify that the engineer at identifier 9086 is still on our team. Look them up and tell me their current role.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 9086
+        }
+      },
+      "calledTool": "get_user",
+      "calledArgs": {
+        "id": 9086
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "98103914",
+        "request": "An auditor asked who approved the change logged under reference 2240. Open the profile tied to that number so I can tell them the approver's name.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 2240
+        }
+      },
+      "calledTool": "get_user",
+      "calledArgs": {
+        "id": 2240
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "04a1ae49",
+        "request": "I'm tidying up the CRM export and one row only has the numeric key 60317. Figure out who that is and what their job title is so I can fill in the blank cells.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 60317
+        }
+      },
+      "calledTool": "get_user",
+      "calledArgs": {
+        "id": 60317
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "67c1c203",
+        "request": "Finance flagged a possible double charge on ledger entry 4471. Before I reply to the client in the ticket, I need to see that entry's current status and which plan it's tied to.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 4471
+        }
+      },
+      "calledTool": "fetch_account",
+      "calledArgs": {
+        "num": 4471
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "068aea26",
+        "request": "Our Q1 reconciliation sheet shows subscriber 882 with a renewal date that doesn't match what we invoiced. Can you pull up subscriber 882 so I can compare the two dates?",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 882
+        }
+      },
+      "calledTool": "fetch_account",
+      "calledArgs": {
+        "num": 882
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "73ec3a6b",
+        "request": "Before the board call I need the current standing of client record 2093, the one our renewals team marked at-risk, so I can decide whether to offer a discount.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 2093
+        }
+      },
+      "calledTool": "fetch_account",
+      "calledArgs": {
+        "num": 2093
+      },
+      "selectionCorrect": true,
+      "paramsCorrect": true,
+      "paramMismatches": []
+    },
+    {
+      "task": {
+        "id": "b673d49a",
+        "request": "A partner asked me to confirm the terms on their side for contract reference 57. Look that one up and tell me what it currently says.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 57
+        }
+      },
+      "calledTool": "search_docs",
+      "calledArgs": {
+        "query": "contract reference 57"
+      },
+      "selectionCorrect": false,
+      "paramsCorrect": false,
+      "paramMismatches": []
+    }
+  ],
+  "lexicalBaseline": 0.03571428571428571
+}

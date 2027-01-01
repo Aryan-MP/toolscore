@@ -18,9 +18,9 @@ Static linters check that your tool descriptions *exist*. toolscore checks that 
 
 ## Why
 
-Agent toolsets fail silently. Research on production agents shows tool-selection accuracy collapses as toolsets grow (down to roughly 13% on large tool menus), and a wrong parameter cascades into a wrong final answer most of the time. Audits of the MCP ecosystem grade the overwhelming majority of published tools **F**, mostly for descriptions a model cannot disambiguate.
+Agent toolsets fail silently. Two tools with similar descriptions look fine to the person who wrote them, and the model picks the wrong one. A wrong tool or a wrong parameter then turns into a wrong answer, and nothing reports an error.
 
-The teams who fix this today do it by hand: building custom eval harnesses, iterating on tool descriptions until selection accuracy climbs. One documented case took tool selection from 60% to 100% purely by rewriting descriptions. toolscore turns that loop into one command.
+The usual fix is by hand: write some test requests, change the descriptions, try again. toolscore turns that loop into one command.
 
 ## Install
 
@@ -44,7 +44,7 @@ npx @aryan_mangod/toolscore scan --stdio "node ./my-mcp-server.js"
 # No API key? Use your Claude subscription via the Claude Code CLI
 npx @aryan_mangod/toolscore scan --stdio "node ./my-mcp-server.js" --provider claude-code
 
-# Or try the pipeline against the bundled flawed demo server, fully offline
+# Or, in a clone of this repo after `npm install`: scan the flawed demo server, fully offline
 npm run demo
 
 # Then let a model rewrite the descriptions it got wrong, and prove the delta
@@ -53,31 +53,27 @@ npx @aryan_mangod/toolscore fix --stdio "node ./my-mcp-server.js" --provider cla
 
 `scan` and `fix` show live progress (connecting, generating tasks, running, scoring) and print nothing but clean JSON on stdout when run with `--json`, so they are safe to pipe in CI.
 
-Real output from a real model (Claude, via `--provider claude-code`) scanning the bundled demo server:
+## Measured results
 
+The bundled demo server has three planted flaws: three near-identical search tools, a vague note/document split, and two user-lookup tools with interchangeable descriptions. Two Claude models on it, 1 January 2027, one run each, 28 tasks:
+
+| Model | Grade | Right tool | Right parameters | Mixed up |
+|---|---|---|---|---|
+| Opus 5.6 | A (100/100) | 28 of 28 | 100% | nothing |
+| Haiku 5.5 | A- (91/100) | 24 of 28 | 100% | `search_docs` and `search_kb` (3 times), `fetch_account` with `search_docs` (once) |
+
+**What this says:** a strong model can work around bad descriptions, so a good grade means "this model copes", not "the descriptions are good". Scan with the smallest model that will use your server.
+
+**Limits of these numbers:** one run per model on seven tools, and each model wrote its own 28 tasks, so the two rows are not a strict comparison. Raw output is in [`results/`](results/). To repeat it:
+
+```bash
+npx tsx src/cli.ts scan --stdio "tsx demo/flawed-server.ts" --provider claude-code --model claude-haiku-5-5 --json
 ```
-  toolscore · tsx demo/flawed-server.ts
-  7 tools · 21 tasks · claude-code/default-prompted
-
-    Grade: B+  (89/100)
-
-  ├─ Tool selection       86%
-  └─ Parameter accuracy   94%  (when the right tool was chosen)
-
-  Lexical baseline: 0%  (bag-of-words matcher on the same tasks)
-
-  Confusion pairs  (expected → actually called)
-    find_content → search_docs  ×1
-    add_document → create_note  ×1
-    get_user → fetch_account    ×1
-```
-
-The demo server has three deliberately planted flaws: three near-identical search tools, a vague note/document split, and two user-lookup tools with interchangeable descriptions. The model stumbled on **exactly those three**.
 
 ## How it works
 
 1. **Discover.** Connects to your MCP server over stdio and lists its tools.
-2. **Generate.** Creates realistic user tasks from each tool, so the correct answer is known by construction: pick tool T, write a request that objectively requires T with concrete parameter values embedded in the text. Extra tasks deliberately target your most confusable tool pairs (ranked by description similarity), hunting where failures actually live instead of sampling randomly.
+2. **Generate.** Creates realistic user tasks from each tool, so the correct answer is known by construction: pick tool T, write a request that objectively requires T with concrete parameter values embedded in the text. For your most confusable tool pairs, half of the tasks deliberately target the mix-up (ranked by description similarity), hunting where failures actually live instead of sampling randomly.
 3. **Run.** Presents the **full** toolset and each task to the model, records which tool it picks and with what arguments.
 4. **Score.** Selection accuracy (60% weight) plus parameter accuracy among correct selections (40% weight) produce a 0 to 100 score and an A to F grade, plus a confusion-pair diagnosis pointing at the exact tools to fix.
 
@@ -86,15 +82,15 @@ The demo server has three deliberately planted flaws: three near-identical searc
 A tool benchmark can silently flatter you: if generated tasks reuse your tools' vocabulary ("search the docs for…" leading to `search_docs`), any model passes by keyword matching and the grade means nothing. toolscore defends against this two ways:
 
 - Task generation is **anti-leakage by instruction**: tasks describe the user's goal in the user's own words and must never echo a tool's name or distinctive vocabulary.
-- Every scan also runs a **bag-of-words matcher** over the same tasks. If that dumb baseline scores high, the report warns you that the grade is inflated. (On the demo scan above: model 86%, baseline 0%. The tasks genuinely require understanding intent.)
+- Every scan also runs a **bag-of-words matcher** over the same tasks. If that dumb baseline scores high, the report warns you that the grade is inflated. (In the Haiku run above: model 86%, baseline 4%.)
 
 ### `toolscore fix`
 
-`fix` runs a scan, has the model rewrite the descriptions of every tool involved in a failure, then **re-runs the identical task set** against the rewritten toolset and shows the before and after delta, including whether the resolved confusion pairs actually resolved, and whether the new descriptions cheated by echoing task vocabulary (the lexical baseline is compared too). You get copy-pasteable descriptions with a verified score improvement, or an honest report that they did not help.
+`fix` runs a scan, has the model rewrite the descriptions of every tool involved in a wrong selection, then **re-runs the identical task set** against the rewritten toolset and shows the before and after delta, including whether the resolved confusion pairs actually resolved, and whether the new descriptions cheated by echoing task vocabulary (the lexical baseline is compared too). You get copy-pasteable descriptions with a verified score improvement, or an honest report that they did not help.
 
 ### Reproducibility
 
-Generated task sets are cached in `.toolscore/`, keyed by a hash of your toolset's schemas. Same server, same task set, same model produces comparable grades run to run, which is what makes regression gating in CI meaningful. Pass `--regenerate` after changing your tools.
+Generated task sets are cached in `.toolscore/`, keyed by a hash of your toolset (names, descriptions and schemas), the provider and model, and `--tasks-per-tool`. Same server, same task set, same model produces comparable grades run to run, which is what makes regression gating in CI meaningful. Changing your tools gives a new task set by itself; pass `--regenerate` to force one.
 
 ## CLI reference
 
@@ -117,7 +113,7 @@ Providers:
 - **`claude-code`**: drives the [Claude Code](https://claude.com/claude-code) CLI, billed to your Claude subscription. **No API key needed.** Tool selection is prompted (toolset shown as JSON) rather than the native tool-use API, so grades are comparable across `claude-code` runs but not directly against raw-API runs; the report labels the model `*-prompted` accordingly.
 - **`mock`**: keyless bag-of-words matcher. Powers the offline demo and the lexical baseline.
 
-Exit codes: `scan` returns `0` for grade D or better, `1` for grade F, `2` on error. `fix` returns `0` when the score improved or held, `1` when rewrites made it worse, `2` on error. Usable in CI as-is.
+Exit codes: `scan` returns `0` for grade D or better, `1` for grade F, `2` on error or when 15% or more of the tasks hit a provider error. `fix` returns `0` when the score improved or held, `1` when rewrites made it worse, `2` in the same cases as `scan`. Usable in CI as-is. An MCP server that does not start and list its tools within 60 seconds is stopped and counts as an error.
 
 ## Project structure
 
@@ -135,7 +131,8 @@ src/
   report.ts          terminal reports (scan and fix before/after)
 demo/
   flawed-server.ts   deliberately bad MCP server: overlapping tools, vague
-                     descriptions, so you can see a failing grade in 60 seconds
+                     descriptions, so you can see confusion pairs in seconds
+test/                offline tests (node:test), with a misbehaving MCP server as fixture
 assets/
   logo-light.svg, logo-dark.svg    full lockup for light/dark backgrounds
   mark-light.svg, mark-dark.svg    icon only, for favicons and small placements
@@ -162,6 +159,8 @@ assets/
 ```bash
 npm install
 npm run build     # compile TypeScript to dist/
+npm run typecheck # type-check src, test and demo
+npm test          # offline tests, no API key needed
 npm run demo      # end-to-end scan of the flawed demo server, no API key needed
 npx tsx src/cli.ts scan --stdio "..." --provider anthropic
 ```
@@ -170,7 +169,7 @@ Requires Node 22.12 or later.
 
 ### Building standalone binaries
 
-Releases are compiled with [Bun](https://bun.sh) to self-contained native executables (no Node.js runtime needed to run them) for Linux, macOS, and Windows, x64 and arm64:
+Releases are compiled with [Bun](https://bun.sh) to self-contained native executables (no Node.js runtime needed to run them) for Linux and macOS (x64 and arm64) and Windows (x64 only):
 
 ```bash
 bun run compile          # current platform, into dist-bin/

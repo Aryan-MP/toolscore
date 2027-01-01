@@ -17,11 +17,22 @@ export function configPath(cwd = process.cwd()): string {
 export function loadConfig(cwd = process.cwd()): ToolscoreConfig {
   const path = configPath(cwd);
   if (!existsSync(path)) return {};
+  // Ignoring a broken file would silently switch to the default, paid provider.
+  let config: ToolscoreConfig;
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
-  } catch {
-    return {};
+    config = JSON.parse(readFileSync(path, "utf8"));
+  } catch (err) {
+    throw new Error(`Cannot read ${path}: ${err instanceof Error ? err.message : String(err)}`);
   }
+  if (typeof config !== "object" || config === null || Array.isArray(config)) {
+    throw new Error(`${path} must contain a JSON object.`);
+  }
+  for (const key of ["stdio", "provider", "model"] as const) {
+    if (config[key] !== undefined && typeof config[key] !== "string") {
+      throw new Error(`"${key}" in ${path} must be a string.`);
+    }
+  }
+  return config;
 }
 
 export function saveConfig(config: ToolscoreConfig, cwd = process.cwd()): string {

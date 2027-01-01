@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from "commander";
+import { Command, CommanderError } from "commander";
 import pc from "picocolors";
 import * as clack from "@clack/prompts";
 import { connectStdio } from "./mcp/client.js";
@@ -9,7 +9,7 @@ import { MockProvider } from "./providers/mock.js";
 import { buildTaskSet, generateTemplate, generateWithLlm, toolsetHash } from "./taskgen/generate.js";
 import { loadTaskSet, saveTaskSet } from "./taskgen/store.js";
 import { runTasks } from "./runner.js";
-import { scoreResults } from "./scoring.js";
+import { isUnreliable, scoreResults } from "./scoring.js";
 import { printFixReport, printReport } from "./report.js";
 import { applyRewrites, problemTools, proposeRewrites } from "./fix.js";
 import { loadConfig, saveConfig } from "./config.js";
@@ -23,7 +23,8 @@ program
   .name("toolscore")
   .description("See how real models actually use your MCP tools.")
   .version("0.1.0")
-  .addHelpText("beforeAll", banner);
+  .addHelpText("beforeAll", banner)
+  .exitOverride();
 
 interface ScanOpts {
   stdio?: string;
@@ -38,7 +39,7 @@ interface ResolvedOpts {
   stdio: string;
   provider: string;
   model?: string;
-  tasksPerTool: string;
+  tasksPerTool: number;
   regenerate?: boolean;
   json?: boolean;
 }
@@ -51,11 +52,15 @@ function resolveOpts(opts: ScanOpts): ResolvedOpts {
       "No MCP server command given. Pass --stdio \"...\", or run `toolscore init` to save a default."
     );
   }
+  const tasksPerTool = String(opts.tasksPerTool ?? config.tasksPerTool ?? "4").trim();
+  if (!/^[1-9]\d*$/.test(tasksPerTool)) {
+    throw new Error(`tasks-per-tool must be a whole number above 0, got "${tasksPerTool}".`);
+  }
   return {
     stdio,
     provider: opts.provider ?? config.provider ?? "anthropic",
     model: opts.model ?? config.model,
-    tasksPerTool: opts.tasksPerTool ?? config.tasksPerTool ?? "4",
+    tasksPerTool: Number(tasksPerTool),
     regenerate: opts.regenerate,
     json: opts.json,
   };
@@ -69,7 +74,7 @@ async function getTaskSet(
 ): Promise<TaskSet> {
   const hash = toolsetHash(tools);
   const generator = provider.name === "mock" ? "template" : `${provider.name}/${provider.model}`;
-  const cached = opts.regenerate ? null : loadTaskSet(hash, generator);
+  const cached = opts.regenerate ? null : loadTaskSet(hash, generator, opts.tasksPerTool);
 
   const step = ui.step("Preparing tasks…");
   if (cached) {
@@ -77,7 +82,7 @@ async function getTaskSet(
     return cached;
   }
 
-  const perTool = parseInt(opts.tasksPerTool, 10);
+  const perTool = opts.tasksPerTool;
   let taskSet: TaskSet;
   if (provider.name === "mock") {
     step.update(`Generating ${perTool} template tasks per tool…`);
@@ -95,7 +100,7 @@ async function getTaskSet(
       return taskSet;
     }
   }
-  saveTaskSet(taskSet);
+  saveTaskSet(taskSet, opts.tasksPerTool);
   step.done(`${taskSet.tasks.length} tasks ready`);
   return taskSet;
 }
@@ -209,8 +214,7 @@ sharedOptions(
       ui.outro(`Grade: ${pc.bold(scan.grade)} (${scan.score}/100)`);
       printReport(scan);
     }
-    const unreliable = scan.errorCount / Math.max(scan.taskCount, 1) >= 0.15;
-    process.exitCode = unreliable ? 2 : scan.grade === "F" ? 1 : 0;
+    process.exitCode = isUnreliable(scan) ? 2 : scan.grade === "F" ? 1 : 0;
   } finally {
     await conn.close();
   }
@@ -240,6 +244,12 @@ sharedOptions(
 
     const taskSet = await getTaskSet(conn.tools, provider, opts, ui);
     const before = await runAndScore(taskSet, conn.tools, provider, opts, ui);
+    if (isUnreliable(before)) {
+      const reason = before.results.find((r) => r.providerError)?.providerError;
+      throw new Error(
+        `${before.errorCount}/${before.taskCount} tasks failed with a provider error, so there is no baseline to improve on. First error: ${reason}`
+      );
+    }
     ui.note(`${before.grade} (${before.score}/100)`, "Baseline");
 
     if (problemTools(before).length === 0) {
@@ -261,6 +271,10 @@ sharedOptions(
     const after = await runAndScore(taskSet, patched, provider, opts, ui);
     ui.note(`${after.grade} (${after.score}/100)`, "Verified with rewritten descriptions");
 
+    if (isUnreliable(after)) {
+      ui.warn(`${after.errorCount}/${after.taskCount} tasks failed with a provider error. Do not trust this comparison.`);
+    }
+
     if (opts.json) {
       console.log(JSON.stringify({ before, after, rewrites }, null, 2));
     } else {
@@ -268,13 +282,15 @@ sharedOptions(
       ui.outro(delta >= 0 ? pc.green(`Improved by ${delta} point(s)`) : pc.red(`Regressed by ${-delta} point(s)`));
       printFixReport(before, after, rewrites);
     }
-    process.exitCode = after.score >= before.score ? 0 : 1;
+    process.exitCode = isUnreliable(after) ? 2 : after.score >= before.score ? 0 : 1;
   } finally {
     await conn.close();
   }
 });
 
 program.parseAsync().catch((err) => {
+  // Commander has already printed its message. It exits 1 on usage errors, but 1 means grade F here.
+  if (err instanceof CommanderError) process.exit(err.exitCode === 0 ? 0 : 2);
   console.error(pc.red(`\n  error: ${err instanceof Error ? err.message : String(err)}\n`));
   process.exit(2);
 });
