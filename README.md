@@ -1,10 +1,9 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg">
-    <img alt="toolscore" src="assets/logo-light.svg" width="360">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="assets/banner-phone-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-still.webp">
+  <source media="(max-width: 600px)" srcset="assets/banner-phone.webp">
+  <img src="assets/banner.webp" width="100%" alt="toolscore: checks whether a model picks the right tool. 24 of 28 right, by the small model. Twenty-eight glass beads light up one by one; the last four stay dark red.">
+</picture>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@aryan_mangod/toolscore"><img alt="npm version" src="https://img.shields.io/npm/v/%40aryan_mangod%2Ftoolscore.svg"></a>
