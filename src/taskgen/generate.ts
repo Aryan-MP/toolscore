@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { pool } from "../pool.js";
 import type { Provider } from "../providers/index.js";
 import type { Task, TaskSet, ToolDef } from "../types.js";
 import { findConfusablePairs } from "./similarity.js";
@@ -15,6 +16,9 @@ interface SchemaProps {
   required?: string[];
 }
 
+/** A model is right to avoid these, so no request may have one as its answer. */
+export const isDeprecated = (tool: ToolDef): boolean => /\bdeprecated\b/i.test(tool.description);
+
 const SAMPLE_STRINGS = ["quarterly report", "deployment checklist", "onboarding guide", "pricing update"];
 const SAMPLE_NUMBERS = [3, 12, 42, 7];
 
@@ -24,7 +28,7 @@ const SAMPLE_NUMBERS = [3, 12, 42, 7];
  */
 export function generateTemplate(tools: ToolDef[], tasksPerTool: number): Task[] {
   const tasks: Task[] = [];
-  for (const tool of tools) {
+  for (const tool of tools.filter((t) => !isDeprecated(t))) {
     const schema = tool.inputSchema as SchemaProps;
     const props = Object.entries(schema.properties ?? {});
     for (let i = 0; i < tasksPerTool; i++) {
@@ -74,6 +78,26 @@ Reply with ONLY a JSON array, no prose:
 [{"request": "...", "expectedParams": {"param_name": "value"}}]
 `.trim();
 
+const FITS: Record<string, (v: unknown) => boolean> = {
+  string: (v) => typeof v === "string",
+  number: (v) => typeof v === "number",
+  integer: (v) => Number.isInteger(v),
+  boolean: (v) => typeof v === "boolean",
+  array: Array.isArray,
+};
+
+/** Keeps the values a correct call could really have. A slip of the writer must not count against the model. */
+export function usableParams(tool: ToolDef, params: unknown): Task["expectedParams"] {
+  const props = (tool.inputSchema as SchemaProps).properties ?? {};
+  if (typeof params !== "object" || params === null) return {};
+  return Object.fromEntries(
+    Object.entries(params).filter(([key, value]) => {
+      if (!Object.hasOwn(props, key) || value === null) return false;
+      return (FITS[String(props[key]?.type)] ?? (() => true))(value);
+    })
+  );
+}
+
 export interface GenerationResult {
   tasks: Task[];
   /** Count of generation batches that failed outright (provider error, unparseable reply). */
@@ -85,12 +109,12 @@ export async function generateWithLlm(
   generator: Provider,
   tasksPerTool: number
 ): Promise<GenerationResult> {
-  const confusable = findConfusablePairs(tools);
-  const byName = new Map(tools.map((t) => [t.name, t]));
-  const tasks: Task[] = [];
-  let failedBatches = 0;
+  const current = tools.filter((t) => !isDeprecated(t));
+  const confusable = findConfusablePairs(current);
+  const byName = new Map(current.map((t) => [t.name, t]));
+  const batches: Array<{ tool: ToolDef; n: number; adversary?: ToolDef }> = [];
 
-  for (const tool of tools) {
+  for (const tool of current) {
     const adversaryName = confusable.find((p) => p.a === tool.name || p.b === tool.name);
     const adversary = adversaryName
       ? byName.get(adversaryName.a === tool.name ? adversaryName.b : adversaryName.a)
@@ -100,37 +124,34 @@ export async function generateWithLlm(
     const plainCount = adversary ? Math.ceil(tasksPerTool / 2) : tasksPerTool;
     const advCount = tasksPerTool - plainCount;
 
-    const batches: Array<{ n: number; adversary?: ToolDef }> = [{ n: plainCount }];
-    if (advCount > 0 && adversary) batches.push({ n: advCount, adversary });
-
-    for (const batch of batches) {
-      let raw: string;
-      try {
-        raw = await generator.complete(GENERATION_PROMPT(tool, tools, batch.n, batch.adversary));
-      } catch (e) {
-        // A dropped batch costs a few tasks, not the scan, but the resulting
-        // task set is incomplete and must not be cached as if it were final.
-        console.error(
-          `  warning: task generation failed for ${tool.name}: ${e instanceof Error ? e.message : e}`
-        );
-        failedBatches++;
-        continue;
-      }
-      const parsed = extractJsonArray(raw);
-      if (parsed.length === 0) failedBatches++;
-      for (const item of parsed) {
-        if (typeof item?.request !== "string" || item.request.length < 10) continue;
-        tasks.push({
-          id: randomUUID().slice(0, 8),
-          request: item.request,
-          expectedTool: tool.name,
-          expectedParams: (item.expectedParams ?? {}) as Task["expectedParams"],
-          ...(batch.adversary ? { adversarialAgainst: batch.adversary.name } : {}),
-        });
-      }
-    }
+    batches.push({ tool, n: plainCount });
+    if (advCount > 0 && adversary) batches.push({ tool, n: advCount, adversary });
   }
-  return { tasks, failedBatches };
+
+  // A failed batch costs a few tasks, not the scan, but the caller must not cache an incomplete set.
+  let failedBatches = 0;
+  const written = await pool(batches, generator.concurrency, async ({ tool, n, adversary }): Promise<Task[]> => {
+    let raw = "";
+    try {
+      raw = await generator.complete(GENERATION_PROMPT(tool, tools, n, adversary));
+    } catch (e) {
+      console.error(`  warning: task generation failed for ${tool.name}: ${e instanceof Error ? e.message : e}`);
+    }
+    const tasks = extractJsonArray(raw).flatMap((item): Task[] =>
+      typeof item?.request !== "string" || item.request.length < 10
+        ? []
+        : [{
+            id: randomUUID().slice(0, 8),
+            request: item.request,
+            expectedTool: tool.name,
+            expectedParams: usableParams(tool, item.expectedParams),
+            ...(adversary ? { adversarialAgainst: adversary.name } : {}),
+          }]
+    );
+    if (tasks.length === 0) failedBatches++;
+    return tasks;
+  });
+  return { tasks: written.flat(), failedBatches };
 }
 
 function extractJsonArray(raw: string): Array<{ request?: unknown; expectedParams?: unknown } | null> {

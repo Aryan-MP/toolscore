@@ -1,5 +1,5 @@
 import type { ToolDef } from "../types.js";
-import type { Provider, ToolCallResponse } from "./provider.js";
+import type { Provider, Reply } from "./provider.js";
 
 const STOPWORDS = new Set([
   "a", "an", "the", "to", "for", "of", "in", "on", "and", "or", "with",
@@ -16,48 +16,44 @@ function tokens(text: string): Set<string> {
 }
 
 /**
- * Keyless provider for demos and pipeline tests. Selects tools by naive
- * bag-of-words overlap between the request and each tool's name+description,
- * which, usefully, exhibits exactly the confusion behavior real models show
- * on vaguely-described, overlapping toolsets.
+ * A word matcher, not a model: it calls the one tool whose name and description
+ * share the most words with the request. It runs the offline demo, and it is the
+ * baseline that shows when requests give the answer away.
  */
 export class MockProvider implements Provider {
   name = "mock";
-  model = "mock-lexical";
+  model = "word-matcher";
+  concurrency = 8;
 
-  async selectTool(request: string, tools: ToolDef[]): Promise<ToolCallResponse | null> {
-    const reqTokens = tokens(request);
-    let best: ToolDef | null = null;
+  async ask(request: string, tools: ToolDef[]): Promise<Reply> {
+    const wanted = tokens(request);
+    let best: ToolDef | undefined;
     let bestScore = 0;
     for (const tool of tools) {
-      const toolTokens = tokens(`${tool.name.replace(/_/g, " ")} ${tool.description}`);
-      let overlap = 0;
-      for (const t of reqTokens) if (toolTokens.has(t)) overlap++;
-      if (overlap > bestScore) {
-        bestScore = overlap;
+      let score = 0;
+      for (const t of tokens(`${tool.name.replace(/_/g, " ")} ${tool.description}`)) if (wanted.has(t)) score++;
+      if (score > bestScore) {
+        bestScore = score;
         best = tool;
       }
     }
-    if (!best || bestScore === 0) return null;
+    if (!best) return { steps: [] };
 
     const args: Record<string, unknown> = {};
+    const quoted = request.match(/"([^"]+)"/);
+    const number = request.match(/\b(\d+(?:\.\d+)?)\b/);
     const schema = best.inputSchema as { properties?: Record<string, { type?: string }> };
     for (const [key, prop] of Object.entries(schema.properties ?? {})) {
-      // Lift quoted strings, emails, or trailing numbers from the request as naive arguments.
-      const quoted = request.match(/"([^"]+)"/);
-      const number = request.match(/\b(\d+(?:\.\d+)?)\b/);
       if (prop.type === "number" || prop.type === "integer") {
         if (number) args[key] = Number(number[1]);
       } else if (quoted) {
         args[key] = quoted[1];
       }
     }
-    return { toolName: best.name, arguments: args };
+    return { steps: [[{ name: best.name, args }]] };
   }
 
   async complete(): Promise<string> {
-    throw new Error(
-      "The mock provider cannot generate tasks. It only exercises the scan pipeline. Task generation for real scans needs a model provider (e.g. --provider anthropic)."
-    );
+    throw new Error("The mock provider cannot write tasks or descriptions. Use --provider anthropic or claude-code.");
   }
 }

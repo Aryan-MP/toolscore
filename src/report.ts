@@ -1,123 +1,96 @@
 import pc from "picocolors";
+import type { Comparison } from "./compare.js";
 import type { Rewrite } from "./fix.js";
 import { isUnreliable } from "./scoring.js";
-import type { ScanResult } from "./types.js";
+import type { Pair, Rate, ScanResult } from "./types.js";
 
-function pct(n: number): string {
-  return `${Math.round(n * 100)}%`;
+const line = (s = "") => console.log(s ? `  ${s}` : "");
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+const interval = (r: Rate) => pc.dim(`(95% interval ${pct(r.low)} to ${pct(r.high)})`);
+
+function printPairs(title: string, pairs: Pair[], say: (p: Pair) => string): void {
+  if (pairs.length === 0) return;
+  line();
+  line(pc.bold(title));
+  for (const p of pairs.slice(0, 6)) line(`  ${say(p)}${pc.dim(`  ×${p.count}`)}`);
+  if (pairs.length > 6) line(pc.dim(`  and ${pairs.length - 6} more, see --json`));
 }
 
-export function printReport(result: ScanResult): void {
-  const line = (s = "") => console.log(`  ${s}`);
-
-  console.log();
-  line(pc.dim(`${result.toolCount} tools · ${result.taskCount} tasks · ${result.provider}/${result.model}`));
-  console.log();
-  line(`├─ Tool selection       ${pc.bold(pct(result.selectionAccuracy))}`);
-  line(`└─ Parameter accuracy   ${pc.bold(pct(result.parameterAccuracy))}  ${pc.dim("(when the right tool was chosen)")}`);
-
-  if (result.errorCount > 0) {
-    console.log();
-    const msg = `⚠ ${result.errorCount}/${result.taskCount} task(s) failed with a provider error (timeout/rate limit), not a model mistake. Excluded from the grade above.`;
-    line(pc.yellow(msg));
-    if (isUnreliable(result)) {
-      line(pc.yellow("  That's a large enough share that this scan should be treated as unreliable. Re-run once the provider is healthy."));
-    }
+export function printReport(scan: ScanResult): void {
+  const { outcomes: o } = scan;
+  const valid = o.exact + o.careful + o.extra + o.unfinished + o.wrong + o.none;
+  line();
+  line(pc.dim(`${scan.toolCount} tools · ${scan.taskCount} tasks · ${scan.runs} run(s) · ${scan.provider}/${scan.model}`));
+  line();
+  line(`Clean pick               ${pc.bold(pct(scan.clean.rate))}  ${interval(scan.clean)}`);
+  line(`Right tool was in there  ${pc.bold(pct(scan.found.rate))}  ${interval(scan.found)}`);
+  if (scan.args.n > 0) line(`Right values             ${pc.bold(pct(scan.args.rate))}  ${interval(scan.args)}`);
+  line();
+  line(`Calls per task           ${pc.bold(scan.callsPerTask.toFixed(2))}  `);
+  if (scan.definitionTokens !== undefined) {
+    line(`Tool list                ${pc.bold(String(scan.definitionTokens))} tokens, sent with every request`);
   }
 
-  if (result.lexicalBaseline !== undefined) {
-    console.log();
-    const b = result.lexicalBaseline;
-    const leaky = b >= 0.6;
-    const msg = `Lexical baseline: ${pct(b)}  ${pc.dim("(bag-of-words matcher on the same tasks)")}`;
-    line(leaky ? pc.yellow(msg) : pc.dim(msg));
-    if (leaky) {
-      line(pc.yellow("⚠ tasks leak tool vocabulary. The grade above is likely inflated."));
-      line(pc.yellow("  Regenerate with --regenerate, or treat this scan as an upper bound."));
-    }
-  }
+  line();
+  line(pc.bold(`What happened in ${valid} attempts`));
+  line(`  ${pc.green(String(o.exact).padStart(4))}  the right tool, once`);
+  line(`  ${pc.green(String(o.careful).padStart(4))}  looked first, then the right tool`);
+  line(`  ${pc.yellow(String(o.extra).padStart(4))}  the right tool, plus calls nobody needed`);
+  line(`  ${pc.yellow(String(o.unfinished).padStart(4))}  only looked around, and never made the change`);
+  line(`  ${pc.red(String(o.wrong).padStart(4))}  only wrong tools`);
+  line(`  ${pc.red(String(o.none).padStart(4))}  no tool at all`);
 
-  if (result.noCallCount > 0) {
-    console.log();
-    line(pc.yellow(`⚠ model called no tool at all on ${result.noCallCount} task(s)`));
-  }
-
-  if (result.confusionPairs.length > 0) {
-    console.log();
-    line(pc.bold("Confusion pairs") + pc.dim("  (expected → actually called)"));
-    for (const p of result.confusionPairs.slice(0, 5)) {
-      line(pc.red(`  ${p.expected} → ${p.actual}`) + pc.dim(`  ×${p.count}`));
-    }
-  }
-
-  const paramFails = result.results.filter((r) => r.selectionCorrect && !r.paramsCorrect);
-  if (paramFails.length > 0) {
-    console.log();
-    line(pc.bold("Parameter failures") + pc.dim(`  (${paramFails.length} task(s), first 3 shown)`));
-    for (const r of paramFails.slice(0, 3)) {
-      line(pc.dim(`  "${r.task.request.slice(0, 70)}${r.task.request.length > 70 ? "…" : ""}"`));
-      for (const m of r.paramMismatches) line(pc.yellow(`    ${m}`));
-    }
-  }
-
-  console.log();
-  if (result.grade === "A") {
-    line(pc.green("Nothing urgent. Ship it."));
-  } else {
-    line(pc.dim("Worst offenders above are usually fixable by rewriting tool descriptions."));
-    line(pc.dim("Run `toolscore fix` to propose and verify rewrites."));
-  }
-  console.log();
-}
-
-export function printFixReport(before: ScanResult, after: ScanResult, rewrites: Rewrite[]): void {
-  const line = (s = "") => console.log(`  ${s}`);
-  const delta = after.score - before.score;
-  const deltaStr = `${delta >= 0 ? "+" : ""}${delta}`;
-  const color = delta > 0 ? pc.green : delta < 0 ? pc.red : pc.yellow;
-
-  console.log();
-  line(pc.bold(`toolscore fix · ${before.server}`));
-  line(pc.dim(`${rewrites.length} description(s) rewritten · verified on the same ${after.taskCount} tasks`));
-  console.log();
-  line(color(pc.bold(`  ${before.grade} (${before.score}/100)  →  ${after.grade} (${after.score}/100)   ${deltaStr}`)));
-  console.log();
-  line(`├─ Tool selection       ${pct(before.selectionAccuracy)} → ${pc.bold(pct(after.selectionAccuracy))}`);
-  line(`└─ Parameter accuracy   ${pct(before.parameterAccuracy)} → ${pc.bold(pct(after.parameterAccuracy))}`);
-
-  if (after.lexicalBaseline !== undefined && before.lexicalBaseline !== undefined) {
-    const jumped = after.lexicalBaseline - before.lexicalBaseline >= 0.2;
-    console.log();
-    const msg = `Lexical baseline: ${pct(before.lexicalBaseline)} → ${pct(after.lexicalBaseline)}`;
-    line(jumped ? pc.yellow(msg) : pc.dim(msg));
-    if (jumped) {
-      line(pc.yellow("⚠ the new descriptions echo the task vocabulary. Part of this gain may be leakage."));
-    }
-  }
-
-  const resolved = before.confusionPairs.filter(
-    (p) => !after.confusionPairs.some((q) => q.expected === p.expected && q.actual === p.actual)
+  printPairs("Overlaps (needed, called as well)", scan.overlaps, (p) =>
+    pc.yellow(`${p.expected} + ${p.called}`)
   );
-  if (resolved.length > 0) {
-    console.log();
-    line(pc.bold("Resolved confusion pairs"));
-    for (const p of resolved) line(pc.green(`  ✓ ${p.expected} → ${p.actual}`));
-  }
-  if (after.confusionPairs.length > 0) {
-    console.log();
-    line(pc.bold("Still confused"));
-    for (const p of after.confusionPairs.slice(0, 5)) {
-      line(pc.red(`  ${p.expected} → ${p.actual}`) + pc.dim(`  ×${p.count}`));
+  printPairs("Mix-ups (needed, called instead)", scan.mixups, (p) => pc.red(`${p.expected} → ${p.called}`));
+
+  const badArgs = scan.results.flatMap((r) =>
+    r.attempts.filter((a) => a.argsCorrect === false).map((a) => ({ request: r.task.request, a }))
+  );
+  if (badArgs.length > 0) {
+    line();
+    line(pc.bold("Wrong values") + pc.dim(`  (${badArgs.length} attempts, first 3 shown)`));
+    for (const { request, a } of badArgs.slice(0, 3)) {
+      line(pc.dim(`  "${request.slice(0, 70)}${request.length > 70 ? "…" : ""}"`));
+      for (const m of a.argMismatches) line(pc.yellow(`    ${m}`));
     }
   }
 
-  console.log();
-  line(pc.bold("Proposed descriptions") + pc.dim("  (copy into your server)"));
+  if (scan.lexicalBaseline !== undefined) {
+    line();
+    const text = `A plain word matcher gets ${pct(scan.lexicalBaseline)} of these tasks right.`;
+    if (scan.lexicalBaseline < 0.6) line(pc.dim(text));
+    else line(pc.yellow(`⚠ ${text} The requests give the answer away, so the numbers above are too good.`));
+  }
+  if (o.error > 0) {
+    line();
+    const first = scan.results.flatMap((r) => r.attempts).find((a) => a.error)?.error;
+    line(pc.yellow(`⚠ ${o.error} attempt(s) failed at the provider and were left out. First error: ${first}`));
+    if (isUnreliable(scan)) line(pc.yellow("  That is too many. Do not use this result."));
+  }
+  line();
+}
+
+export function printComparison(c: Comparison): void {
+  const color = c.verdict === "better" ? pc.green : c.verdict === "worse" ? pc.red : pc.yellow;
+  line();
+  line(`Clean picks              ${pct(c.cleanBefore)} → ${pc.bold(pct(c.cleanAfter))}`);
+  line(`Calls per task           ${c.callsBefore.toFixed(2)} → ${pc.bold(c.callsAfter.toFixed(2))}`);
+  line();
+  line(`${c.tasks} tasks: ${c.better} better, ${c.worse} worse, ${c.tasks - c.better - c.worse} the same`);
+  if (c.leftOut > 0) line(pc.yellow(`⚠ ${c.leftOut} tasks are left out: not in both scans, or failed in one.`));
+  line(`${color(pc.bold(c.verdict))} ${pc.dim(`(sign test, p = ${c.p < 0.001 ? "< 0.001" : c.p.toFixed(3)})`)}`);
+  line();
+}
+
+export function printRewrites(rewrites: Rewrite[]): void {
+  line(pc.bold("Proposed descriptions") + pc.dim("  (read them before you copy them into your server)"));
   for (const r of rewrites) {
-    console.log();
+    line();
     line(pc.bold(`  ${r.tool}`));
-    line(pc.dim(`  - ${r.before}`));
+    line(pc.dim(`  - ${r.before || "(no description)"}`));
     line(pc.green(`  + ${r.after}`));
   }
-  console.log();
+  line();
 }

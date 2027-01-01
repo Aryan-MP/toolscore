@@ -13,7 +13,7 @@ Requires Node 22.12 or later. [Bun](https://bun.sh) is only needed if you are bu
 
 ## Project layout
 
-See the "Project structure" section of the [README](README.md) for what each file does.
+See "How it is built" in the [README](README.md).
 
 ## Making a change
 

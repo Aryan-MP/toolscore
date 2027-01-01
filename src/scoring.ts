@@ -1,78 +1,72 @@
-import type { ConfusionPair, ScanResult, TaskResult } from "./types.js";
+import { mean, wilson } from "./stats.js";
+import type { Attempt, Outcome, Pair, ScanResult, TaskResult } from "./types.js";
 
-const SELECTION_WEIGHT = 0.6;
-const PARAMETER_WEIGHT = 0.4;
+export const isClean = (a: Attempt): boolean => a.outcome === "exact" || a.outcome === "careful";
 
-export function grade(score: number): string {
-  if (score >= 93) return "A";
-  if (score >= 90) return "A-";
-  if (score >= 87) return "B+";
-  if (score >= 83) return "B";
-  if (score >= 80) return "B-";
-  if (score >= 77) return "C+";
-  if (score >= 73) return "C";
-  if (score >= 70) return "C-";
-  if (score >= 60) return "D";
-  return "F";
+/** Share of a task's valid attempts that satisfy `test`, or null when none was valid. */
+export function share(result: TaskResult, test: (a: Attempt) => boolean): number | null {
+  const valid = result.attempts.filter((a) => a.outcome !== "error");
+  return valid.length === 0 ? null : valid.filter(test).length / valid.length;
 }
 
-export function scoreResults(
-  results: TaskResult[],
-  meta: Pick<ScanResult, "server" | "provider" | "model" | "toolCount">
-): ScanResult {
-  const total = results.length;
-  // Provider errors (timeouts, session limits) are the harness failing, not the
-  // model; they must not count against the model's grade either way.
-  const graded = results.filter((r) => !r.providerError);
-  const selected = graded.filter((r) => r.selectionCorrect);
-  const selectionAccuracy = graded.length === 0 ? 0 : selected.length / graded.length;
-  // Parameter accuracy is conditional on correct selection: it isolates
-  // "can the model fill the schema" from "can it find the tool". With no correct
-  // selection there is nothing to measure, so it earns no points.
-  const paramEligible = selected.filter((r) => Object.keys(r.task.expectedParams).length > 0);
-  const parameterAccuracy =
-    paramEligible.length === 0
-      ? selected.length === 0 ? 0 : 1
-      : paramEligible.filter((r) => r.paramsCorrect).length / paramEligible.length;
-
-  const confusion = new Map<string, ConfusionPair>();
-  let noCallCount = 0;
-  let errorCount = 0;
-  for (const r of results) {
-    if (r.providerError) {
-      errorCount++;
-      continue;
+function countPairs(results: TaskResult[], outcome: Outcome): Pair[] {
+  const pairs = new Map<string, Pair>();
+  for (const { task, attempts } of results) {
+    for (const attempt of attempts) {
+      if (attempt.outcome !== outcome) continue;
+      const names = attempt.calls.map((c) => c.name);
+      names.splice(names.indexOf(task.expectedTool), outcome === "extra" ? 1 : 0); // the one call it needed
+      for (const called of new Set(names)) {
+        const key = JSON.stringify([task.expectedTool, called]);
+        const pair = pairs.get(key) ?? { expected: task.expectedTool, called, count: 0 };
+        pair.count++;
+        pairs.set(key, pair);
+      }
     }
-    if (r.selectionCorrect) continue;
-    if (r.calledTool === null) {
-      noCallCount++;
-      continue;
-    }
-    const key = `${r.task.expectedTool}→${r.calledTool}`;
-    const existing = confusion.get(key);
-    if (existing) existing.count++;
-    else confusion.set(key, { expected: r.task.expectedTool, actual: r.calledTool, count: 1 });
   }
+  return [...pairs.values()].sort((a, b) => b.count - a.count);
+}
 
-  const score = Math.round(
-    (selectionAccuracy * SELECTION_WEIGHT + parameterAccuracy * PARAMETER_WEIGHT) * 100
-  );
+export type ScanMeta = Pick<
+  ScanResult,
+  "server" | "provider" | "model" | "generator" | "toolsetHash" | "toolCount" | "runs"
+>;
+
+export function scoreResults(results: TaskResult[], meta: ScanMeta): ScanResult {
+  const outcomes: Record<Outcome, number> = { exact: 0, careful: 0, extra: 0, unfinished: 0, wrong: 0, none: 0, error: 0 };
+  for (const r of results) for (const a of r.attempts) outcomes[a.outcome]++;
+
+  /** Every task weighs the same, however many of its attempts were valid. */
+  const rate = (test: (a: Attempt) => boolean) => {
+    const shares = results.map((r) => share(r, test)).filter((s) => s !== null);
+    return wilson(mean(shares), shares.length);
+  };
+  const checked = results
+    .map((r) => r.attempts.filter((a) => a.argsCorrect !== null))
+    .filter((attempts) => attempts.length > 0)
+    .map((attempts) => attempts.filter((a) => a.argsCorrect).length / attempts.length);
+  const calls = results
+    .map((r) => r.attempts.filter((a) => a.outcome !== "error").map((a) => a.calls.length))
+    .filter((counts) => counts.length > 0)
+    .map(mean);
 
   return {
+    version: 2,
     ...meta,
-    taskCount: total,
-    selectionAccuracy,
-    parameterAccuracy,
-    score,
-    grade: grade(score),
-    confusionPairs: [...confusion.values()].sort((a, b) => b.count - a.count),
-    noCallCount,
-    errorCount,
+    taskCount: results.length,
+    outcomes,
+    clean: rate(isClean),
+    found: rate((a) => isClean(a) || a.outcome === "extra"),
+    args: wilson(mean(checked), checked.length),
+    callsPerTask: mean(calls),
+    overlaps: countPairs(results, "extra"),
+    mixups: countPairs(results, "wrong"),
     results,
   };
 }
 
-/** True when so many tasks hit a provider error that the grade says little about the tools. */
+/** True when so many attempts hit a provider error that the scan says little about the tools. */
 export function isUnreliable(scan: ScanResult): boolean {
-  return scan.errorCount / Math.max(scan.taskCount, 1) >= 0.15;
+  const total = Object.values(scan.outcomes).reduce((a, b) => a + b, 0);
+  return total === 0 || scan.outcomes.error / total >= 0.15;
 }

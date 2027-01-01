@@ -1,41 +1,35 @@
-import type { Provider } from "./providers/index.js";
-import type { Task, TaskResult, ToolDef } from "./types.js";
+import { pool } from "./pool.js";
+import type { Provider, Reply } from "./providers/index.js";
+import type { Attempt, Outcome, Task, TaskResult, ToolCall, ToolDef } from "./types.js";
 
-function normalize(value: unknown): string {
-  if (typeof value === "number") return String(value);
-  return String(value ?? "").trim().toLowerCase();
-}
+const words = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-function words(s: string): string[] {
-  return s.split(/[^a-z0-9]+/).filter(Boolean);
-}
+/** Ids, codes, dates, paths and addresses are right or wrong. There is no "close". */
+const isLiteral = (s: string) => /[\d@/\\]/.test(s) || /^\S*[_.]\S*$/.test(s);
 
 /**
- * String params get fuzzy matching, not exact equality. A model that answers
- * "Prisma database usage examples" for an expected "database ORM usage
- * examples" got the parameter right in every way that matters: it's a
- * reasonable paraphrase of a free-text query, not a wrong value. Exact
- * equality here was producing false negatives that dragged parameter
- * accuracy down for reasons that had nothing to do with tool-use skill.
- * Numbers/booleans still require exact equality; those aren't paraphrasable.
+ * Free text may be reworded: "Prisma database usage examples" is a fair search
+ * for "database ORM usage examples". Six words of ten must be there. Words that
+ * are literals must all be there.
  */
-function stringsMatch(expected: string, actual: string): boolean {
-  const e = normalize(expected);
-  const a = normalize(actual);
+function textMatches(expected: string, actual: string): boolean {
+  const e = expected.trim().toLowerCase();
+  const a = actual.trim().toLowerCase();
   if (e === a) return true;
-  if (e.length === 0 || a.length === 0) return false;
-  if (a.includes(e) || e.includes(a)) return true;
-  const eTok = new Set(words(e));
-  if (eTok.size === 0) return false;
-  const aTok = new Set(words(a));
-  let overlap = 0;
-  for (const t of eTok) if (aTok.has(t)) overlap++;
-  return overlap / eTok.size >= 0.6;
+  // "src/app.ts" given as "/home/me/project/src/app.ts" is the same file.
+  if (/^[^\s/~][^\s]*$/.test(e) && /[/.]/.test(e) && /^[/~]/.test(a) && a.endsWith(`/${e}`)) return true;
+  if (!e || !a) return false;
+  if (!/\s/.test(e) && isLiteral(e)) return false;
+  const literals = e.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(isLiteral);
+  const given = new Set(a.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")));
+  if (literals.some((l) => !given.has(l))) return false;
+  const wanted = new Set(words(e));
+  const have = new Set(words(a));
+  return wanted.size > 0 && [...wanted].filter((w) => have.has(w)).length / wanted.size >= 0.6;
 }
 
-/** Generated labels can hold lists and objects too, whatever the tool's schema asks for. */
 function valuesMatch(expected: unknown, actual: unknown): boolean {
-  if (typeof expected === "string" && typeof actual === "string") return stringsMatch(expected, actual);
+  if (typeof expected === "string" && typeof actual === "string") return textMatches(expected, actual);
   if (Array.isArray(expected)) {
     return (
       Array.isArray(actual) &&
@@ -48,137 +42,62 @@ function valuesMatch(expected: unknown, actual: unknown): boolean {
     const fields = actual as Record<string, unknown>;
     return Object.entries(expected).every(([key, value]) => valuesMatch(value, fields[key]));
   }
-  return normalize(actual) === normalize(expected);
+  return String(actual).trim().toLowerCase() === String(expected).trim().toLowerCase();
 }
 
-function checkParams(task: Task, args: Record<string, unknown>): { ok: boolean; mismatches: string[] } {
-  const mismatches: string[] = [];
-  for (const [key, expected] of Object.entries(task.expectedParams)) {
-    const actual = args[key];
-    if (actual === undefined) {
-      mismatches.push(`${key}: missing (expected ${JSON.stringify(expected)})`);
-      continue;
-    }
-    if (!valuesMatch(expected, actual)) {
-      mismatches.push(`${key}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
-    }
+function mismatches(task: Task, args: Record<string, unknown>): string[] {
+  return Object.entries(task.expectedParams).flatMap(([key, expected]) => {
+    if (args[key] === undefined) return [`${key}: missing (expected ${JSON.stringify(expected)})`];
+    if (valuesMatch(expected, args[key])) return [];
+    return [`${key}: got ${JSON.stringify(args[key])}, expected ${JSON.stringify(expected)}`];
+  });
+}
+
+/** True when the task needs a change, and these calls only looked around. That is good sense, not confusion. */
+function onlyLooked(task: Task, calls: ToolCall[], tools: ToolDef[]): boolean {
+  const readOnly = (name: string) => tools.find((t) => t.name === name)?.annotations?.readOnlyHint === true;
+  return !readOnly(task.expectedTool) && calls.every((c) => readOnly(c.name));
+}
+
+export function judge(task: Task, { steps }: Reply, tools: ToolDef[]): Attempt {
+  const calls = steps.flat();
+  const right = calls.filter((c) => c.name === task.expectedTool);
+  let outcome: Outcome = "extra";
+  if (calls.length === 0) outcome = "none";
+  else if (right.length === 0) outcome = onlyLooked(task, calls, tools) ? "unfinished" : "wrong";
+  else if (calls.length === 1) outcome = "exact";
+  else if (steps.at(-1)?.length === 1 && onlyLooked(task, calls.slice(0, -1), tools)) outcome = "careful";
+  const callsPerReply = steps.map((s) => s.length);
+  if (right.length === 0 || Object.keys(task.expectedParams).length === 0) {
+    return { outcome, calls, callsPerReply, argsCorrect: null, argMismatches: [] };
   }
-  return { ok: mismatches.length === 0, mismatches };
-}
-
-function toResult(
-  task: Task,
-  call: { toolName: string; arguments: Record<string, unknown> } | null,
-  providerError?: string
-): TaskResult {
-  const calledTool = call?.toolName ?? null;
-  const calledArgs = call?.arguments ?? {};
-  const selectionCorrect = calledTool === task.expectedTool;
-  const params = selectionCorrect ? checkParams(task, calledArgs) : { ok: false, mismatches: [] };
-  return {
-    task,
-    calledTool,
-    calledArgs,
-    selectionCorrect,
-    paramsCorrect: params.ok,
-    paramMismatches: params.mismatches,
-    ...(providerError ? { providerError } : {}),
-  };
-}
-
-/** One selectTool call per task: the universal fallback every provider supports. */
-async function runUnbatched(
-  tasks: Task[],
-  tools: ToolDef[],
-  provider: Provider,
-  concurrency: number,
-  onProgress?: (done: number, total: number) => void
-): Promise<TaskResult[]> {
-  const results: TaskResult[] = new Array(tasks.length);
-  let next = 0;
-  let done = 0;
-
-  async function worker() {
-    while (next < tasks.length) {
-      const index = next++;
-      const task = tasks[index];
-      try {
-        const call = await provider.selectTool(task.request, tools);
-        results[index] = toResult(task, call);
-      } catch (err) {
-        results[index] = toResult(task, null, err instanceof Error ? err.message : String(err));
-      }
-      done++;
-      onProgress?.(done, tasks.length);
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(concurrency, tasks.length) }, worker));
-  return results;
-}
-
-/** Groups of `batchSize` tasks per provider call: cuts invocation count for
- * providers that bill per call (e.g. a CLI harness charging one session/call). */
-async function runBatched(
-  tasks: Task[],
-  tools: ToolDef[],
-  provider: Provider & Required<Pick<Provider, "selectToolBatch">>,
-  batchSize: number,
-  concurrency: number,
-  onProgress?: (done: number, total: number) => void
-): Promise<TaskResult[]> {
-  const batches: Task[][] = [];
-  for (let i = 0; i < tasks.length; i += batchSize) batches.push(tasks.slice(i, i + batchSize));
-
-  const results: TaskResult[] = new Array(tasks.length);
-  let next = 0;
-  let done = 0;
-
-  async function worker() {
-    while (next < batches.length) {
-      const batchIndex = next++;
-      const batch = batches[batchIndex];
-      const offset = batchIndex * batchSize;
-      try {
-        const calls = await provider.selectToolBatch(
-          batch.map((t) => t.request),
-          tools
-        );
-        batch.forEach((task, i) => {
-          results[offset + i] = toResult(task, calls[i] ?? null);
-        });
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        batch.forEach((task, i) => {
-          results[offset + i] = toResult(task, null, message);
-        });
-      }
-      done += batch.length;
-      onProgress?.(done, tasks.length);
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(concurrency, batches.length) }, worker));
-  return results;
+  // When the right tool was called more than once, its best call counts.
+  const best = right.map((c) => mismatches(task, c.args)).sort((a, b) => a.length - b.length)[0];
+  return { outcome, calls, callsPerReply, argsCorrect: best.length === 0, argMismatches: best };
 }
 
 export async function runTasks(
   tasks: Task[],
   tools: ToolDef[],
   provider: Provider,
-  concurrency = 4,
+  runs = 1,
   onProgress?: (done: number, total: number) => void
 ): Promise<TaskResult[]> {
-  if (provider.selectToolBatch) {
-    const batchSize = Math.max(1, provider.batchSize ?? 5);
-    return runBatched(
-      tasks,
-      tools,
-      provider as Provider & Required<Pick<Provider, "selectToolBatch">>,
-      batchSize,
-      concurrency,
-      onProgress
-    );
-  }
-  return runUnbatched(tasks, tools, provider, concurrency, onProgress);
+  const jobs = Array.from({ length: runs }, () => tasks).flat();
+  let done = 0;
+  const attempts = await pool(jobs, provider.concurrency, async (task): Promise<Attempt> => {
+    let attempt: Attempt;
+    try {
+      attempt = judge(task, await provider.ask(task.request, tools, task.expectedTool), tools);
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      attempt = { outcome: "error", calls: [], callsPerReply: [], argsCorrect: null, argMismatches: [], error };
+    }
+    onProgress?.(++done, jobs.length);
+    return attempt;
+  });
+  return tasks.map((task, i) => ({
+    task,
+    attempts: Array.from({ length: runs }, (_, run) => attempts[run * tasks.length + i]),
+  }));
 }

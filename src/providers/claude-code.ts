@@ -1,156 +1,230 @@
 import { spawn } from "node:child_process";
-import type { ToolDef } from "../types.js";
-import type { Provider, ToolCallResponse } from "./provider.js";
+import type { ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { recorderCommand } from "../recorder.js";
+import { envWithoutClaude } from "../secrets.js";
+import type { ToolCall, ToolDef } from "../types.js";
+import { MAX_STEPS, withSafeNames } from "./provider.js";
+import type { Provider, Reply } from "./provider.js";
 
-/** The prompt says "tool_name_or_null", so some replies hold the text "null". */
-function isCall(tool: string | null | undefined): tool is string {
-  return !!tool && tool !== "null";
+const SERVER = "tools";
+const PREFIX = `mcp__${SERVER}__`;
+const TIMEOUT_MS = 180_000;
+
+const workDirs: string[] = [];
+const children = new Set<ChildProcess>();
+process.once("exit", () => {
+  for (const child of children) child.kill();
+  for (const dir of workDirs) rmSync(dir, { recursive: true, force: true });
+});
+
+/** Nothing from the user's own setup may reach the model, or every machine measures something else. */
+const ISOLATED = [
+  "--tools", "",
+  "--strict-mcp-config",
+  "--setting-sources", "",
+  "--no-session-persistence",
+  "--disable-slash-commands",
+];
+
+interface StreamEvent {
+  type: string;
+  subtype?: string;
+  is_error?: boolean;
+  result?: string;
+  mcp_servers?: Array<{ name: string; status: string }>;
+  message?: {
+    id: string;
+    model: string;
+    content: Array<{ type: string; name?: string; text?: string; input?: Record<string, unknown> }>;
+    usage?: Record<string, unknown>;
+  };
 }
 
 /**
- * Uses the Claude Code CLI (`claude -p`) as the model backend, billed to the
- * user's Claude subscription. No API key required.
- *
- * Honesty note: tool selection here is *prompted* (we show the toolset as JSON
- * and ask for a JSON decision) rather than the native tool-use API. Grades are
- * comparable to other claude-code runs, but not directly to raw-API runs; the
- * report labels the model accordingly.
+ * Runs the real Claude Code client, billed to the user's Claude subscription.
+ * The client gets the tool list from the recorder and makes real tool calls.
  */
 export class ClaudeCodeProvider implements Provider {
   name = "claude-code";
-  model: string;
-  /** Each -p invocation is billed as a full CLI session against the user's
-   * subscription; batching cuts a 75-task scan from 75 sessions to ~15. */
-  batchSize = 5;
-  private cliModel?: string;
+  concurrency = 4;
+  private dir?: string;
+  private configs = new Map<string, string>();
 
-  constructor(model?: string) {
-    this.cliModel = model;
-    this.model = `${model ?? "default"}-prompted`;
-  }
+  constructor(
+    public model: string,
+    private retryDelayMs = 5_000
+  ) {}
 
-  private async run(prompt: string): Promise<string> {
-    // The CLI occasionally exits nonzero on a perfectly good prompt
-    // (transient auth/limit hiccups); retry before giving up on the scan.
-    let lastErr: Error | undefined;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      if (attempt > 0) await new Promise((r) => setTimeout(r, attempt * 5_000));
-      try {
-        return await this.runOnce(prompt);
-      } catch (e) {
-        lastErr = e instanceof Error ? e : new Error(String(e));
-        if (lastErr.message.startsWith("Could not run")) throw lastErr;
+  async ask(request: string, tools: ToolDef[], goal?: string): Promise<Reply> {
+    const safe = withSafeNames(tools);
+    const args = [
+      "-p",
+      "--model", this.model,
+      "--output-format", "stream-json",
+      "--verbose",
+      "--max-turns", String(MAX_STEPS),
+      "--system-prompt", "You are a helpful assistant.",
+      ...ISOLATED,
+      ...(tools.length > 0
+        ? ["--mcp-config", this.mcpConfig(safe.tools), "--allowedTools", `mcp__${SERVER}`]
+        : []),
+    ];
+    return this.withRetries(async () => {
+      const isGoal = (c: ToolCall) => safe.original(c.name) === goal;
+      // Once a new reply starts after the one with the right tool, the rest is of no interest.
+      const reachedGoal = (stdout: string) => {
+        try {
+          return readEvents(stdout).steps.slice(0, -1).some((calls) => calls.some(isGoal));
+        } catch {
+          return false; // no reply yet, or a failure that is reported when the CLI ends
+        }
+      };
+      const { stdout, stderr } = await this.run(args, request, reachedGoal);
+      const { ended, failure, inputTokens, ...read } = readEvents(stdout);
+      const end = read.steps.findIndex((calls) => calls.some(isGoal));
+      // What happens after the right call no longer matters. Before it, a run that broke off says nothing about the model.
+      if (end < 0 && (failure !== undefined || !ended || inputTokens === undefined)) {
+        throw new Error(`claude CLI gave no full reply: ${(failure || stderr || "(no output)").slice(0, 300)}`);
       }
-    }
-    throw lastErr;
-  }
-
-  private runOnce(prompt: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const args = ["-p", "--output-format", "text"];
-      if (this.cliModel) args.push("--model", this.cliModel);
-      // On Windows the CLI is a .cmd shim, which needs a shell; pass a single
-      // command string so spawn doesn't concat unescaped args (DEP0190).
-      const child =
-        process.platform === "win32"
-          ? spawn(["claude", ...args].join(" "), { shell: true, stdio: ["pipe", "pipe", "pipe"] })
-          : spawn("claude", args, { stdio: ["pipe", "pipe", "pipe"] });
-      let out = "";
-      let err = "";
-      const timer = setTimeout(() => {
-        child.kill();
-        reject(new Error("claude CLI timed out after 180s"));
-      }, 180_000);
-      child.stdout.setEncoding("utf8").on("data", (d) => (out += d));
-      child.stderr.setEncoding("utf8").on("data", (d) => (err += d));
-      child.on("error", (e) => {
-        clearTimeout(timer);
-        reject(
-          new Error(
-            `Could not run the claude CLI (${e.message}). Is Claude Code installed and logged in?`
-          )
-        );
-      });
-      child.on("close", (code) => {
-        clearTimeout(timer);
-        if (code === 0) resolve(out.trim());
-        else
-          reject(
-            new Error(
-              `claude CLI exited ${code}: ${(err.trim() || out.trim() || "(no output)").slice(0, 300)}`
-            )
-          );
-      });
-      // EPIPE when the CLI exits before reading the whole prompt. "close" reports the outcome.
-      child.stdin.on("error", () => {});
-      child.stdin.write(prompt);
-      child.stdin.end();
+      const steps = end < 0 ? read.steps : read.steps.slice(0, end + 1);
+      return { inputTokens, steps: steps.map((calls) => calls.map((c) => ({ ...c, name: safe.original(c.name) }))) };
     });
   }
 
-  async selectTool(request: string, tools: ToolDef[]): Promise<ToolCallResponse | null> {
-    const prompt = `You are an AI agent. A user sent you the request below, and you have exactly one chance to call one of the available tools to handle it.
-
-Available tools:
-${JSON.stringify(tools, null, 2)}
-
-User request:
-${request}
-
-Decide which single tool to call and with what arguments (matching the tool's inputSchema property names). If no tool fits, use null.
-
-Reply with ONLY this JSON, no prose, no code fences:
-{"tool": "tool_name_or_null", "arguments": {}}`;
-
-    const raw = await this.run(prompt);
-    const match = raw.match(/\{[\s\S]*\}/);
-    if (!match) return null;
-    try {
-      const parsed = JSON.parse(match[0]) as { tool?: string | null; arguments?: Record<string, unknown> };
-      if (!isCall(parsed.tool)) return null;
-      return { toolName: parsed.tool, arguments: parsed.arguments ?? {} };
-    } catch {
-      return null;
-    }
-  }
-
   complete(prompt: string): Promise<string> {
-    return this.run(prompt);
-  }
-
-  async selectToolBatch(requests: string[], tools: ToolDef[]): Promise<Array<ToolCallResponse | null>> {
-    const numbered = requests.map((r, i) => `[${i}] ${r}`).join("\n\n");
-    const prompt = `You are an AI agent. Below are several independent user requests, numbered [0], [1], etc. For EACH one, decide which single tool to call and with what arguments. Evaluate every request on its own, as if it were the only one.
-
-Available tools:
-${JSON.stringify(tools, null, 2)}
-
-Requests:
-${numbered}
-
-Reply with ONLY a JSON array of exactly ${requests.length} objects, one per request in order, no prose, no code fences:
-[{"index": 0, "tool": "tool_name_or_null", "arguments": {}}, ...]`;
-
-    const raw = await this.run(prompt);
-    const match = raw.match(/\[[\s\S]*\]/);
-    const out: Array<ToolCallResponse | null> = new Array(requests.length).fill(null);
-    if (!match) return out;
-    try {
-      const parsed = JSON.parse(match[0]) as Array<{
-        index?: number;
-        tool?: string | null;
-        arguments?: Record<string, unknown>;
-      } | null>;
-      for (const item of parsed) {
-        const i = item?.index;
-        if (!item || typeof i !== "number" || i < 0 || i >= out.length) continue;
-        if (!isCall(item.tool)) continue;
-        out[i] = { toolName: item.tool, arguments: item.arguments ?? {} };
+    const args = ["-p", "--model", this.model, "--output-format", "json", ...ISOLATED];
+    return this.withRetries(async () => {
+      const { stdout, stderr } = await this.run(args, prompt);
+      let reply: StreamEvent;
+      try {
+        reply = JSON.parse(stdout);
+      } catch {
+        throw new Error(`claude CLI gave no readable reply: ${(stderr || stdout || "(no output)").slice(0, 300)}`);
       }
-    } catch {
-      // Malformed batch reply: every slot stays null (counted as a real miss,
-      // same as a single selectTool call returning nothing parseable).
-    }
-    return out;
+      if (reply.is_error || typeof reply.result !== "string") {
+        throw new Error(`claude CLI failed: ${String(reply.result ?? reply.subtype).slice(0, 300)}`);
+      }
+      return reply.result;
+    });
   }
+
+  private mcpConfig(tools: ToolDef[]): string {
+    const list = JSON.stringify(tools);
+    const known = this.configs.get(list);
+    if (known) return known;
+    const dir = this.workDir();
+    const toolsFile = join(dir, `tools-${this.configs.size}.json`);
+    const config = join(dir, `mcp-${this.configs.size}.json`);
+    writeFileSync(toolsFile, list);
+    writeFileSync(config, JSON.stringify({ mcpServers: { [SERVER]: recorderCommand(toolsFile) } }));
+    this.configs.set(list, config);
+    return config;
+  }
+
+  /** An empty folder to run in, so that no CLAUDE.md is picked up on the way. */
+  private workDir(): string {
+    if (!this.dir) {
+      this.dir = mkdtempSync(join(tmpdir(), "toolscore-"));
+      workDirs.push(this.dir);
+    }
+    return this.dir;
+  }
+
+  private async withRetries<T>(attempt: () => Promise<T>): Promise<T> {
+    for (let i = 1; ; i++) {
+      try {
+        return await attempt();
+      } catch (err) {
+        if (i === 3 || (err instanceof Error && err.message.startsWith("Could not run"))) throw err;
+        await new Promise((r) => setTimeout(r, i * this.retryDelayMs));
+      }
+    }
+  }
+
+  private run(
+    args: string[],
+    input: string,
+    enough: (stdout: string) => boolean = () => false
+  ): Promise<{ stdout: string; stderr: string }> {
+    return new Promise((resolve, reject) => {
+      const cwd = this.workDir();
+      // On Windows the CLI is a .cmd shim, which needs a shell, and a shell needs quotes.
+      const child =
+        process.platform === "win32"
+          ? spawn(["claude", ...args.map((a) => `"${a}"`)].join(" "), { shell: true, cwd, env: envWithoutClaude() })
+          : spawn("claude", args, { cwd, env: envWithoutClaude() });
+      children.add(child);
+      let stdout = "";
+      let stderr = "";
+      const timer = setTimeout(() => {
+        child.kill();
+        reject(new Error(`claude CLI timed out after ${TIMEOUT_MS / 1000}s`));
+      }, TIMEOUT_MS);
+      child.stdout.setEncoding("utf8").on("data", (d) => {
+        stdout += d;
+        if (enough(stdout)) child.kill();
+      });
+      child.stderr.setEncoding("utf8").on("data", (d) => (stderr += d));
+      child.on("error", (e) => {
+        clearTimeout(timer);
+        children.delete(child);
+        reject(new Error(`Could not run the claude CLI (${e.message}). Is Claude Code installed and logged in?`));
+      });
+      // The exit code is not checked: reaching the limit on turns, which we set, also exits with 1.
+      child.on("close", () => {
+        clearTimeout(timer);
+        children.delete(child);
+        resolve({ stdout, stderr: stderr.trim() });
+      });
+      child.stdin.on("error", () => {}); // the CLI may exit before it has read everything; "close" reports that
+      child.stdin.end(input);
+    });
+  }
+}
+
+/** Collects the calls of each reply. The CLI prints one event per block, so one reply spans several events. */
+function readEvents(stdout: string): Reply & { ended: boolean; failure?: string } {
+  const steps = new Map<string, ToolCall[]>();
+  let first: StreamEvent["message"];
+  let ended = false;
+  let failure: string | undefined;
+  for (const line of stdout.split("\n")) {
+    let event: StreamEvent;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      continue; // blank, or not an event
+    }
+    const broken = event.mcp_servers?.find((s) => s.name === SERVER && s.status !== "connected");
+    // Without its tools the model calls nothing, and that would look like its own choice.
+    if (broken) throw new Error(`The recorder did not start (status: ${broken.status}).`);
+    if (event.type === "result") {
+      ended = true;
+      // Reaching the limit on steps, which we set, is how a long attempt ends. It is not a failure.
+      if (event.is_error && event.subtype !== "error_max_turns") failure = event.result ?? event.subtype ?? "unknown error";
+    }
+    if (event.type !== "assistant" || !event.message) continue;
+    if (event.message.model === "<synthetic>") {
+      // Limits and sign-in problems arrive as a message that no model wrote.
+      throw new Error(`claude CLI: ${event.message.content.map((c) => c.text ?? "").join(" ").slice(0, 300)}`);
+    }
+    first ??= event.message;
+    for (const block of event.message.content) {
+      if (block.type === "tool_use" && block.name) {
+        const calls = steps.get(event.message.id) ?? [];
+        calls.push({ name: block.name.replace(PREFIX, ""), args: block.input ?? {} });
+        steps.set(event.message.id, calls);
+      }
+    }
+  }
+  const tokens = (key: string) => Number(first?.usage?.[key] ?? 0);
+  return {
+    steps: [...steps.values()],
+    inputTokens: first && tokens("input_tokens") + tokens("cache_creation_input_tokens") + tokens("cache_read_input_tokens"),
+    ended,
+    failure,
+  };
 }

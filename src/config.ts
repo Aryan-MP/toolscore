@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 export interface ToolscoreConfig {
   stdio?: string;
+  http?: string;
   provider?: string;
   model?: string;
   tasksPerTool?: string;
@@ -27,7 +28,7 @@ export function loadConfig(cwd = process.cwd()): ToolscoreConfig {
   if (typeof config !== "object" || config === null || Array.isArray(config)) {
     throw new Error(`${path} must contain a JSON object.`);
   }
-  for (const key of ["stdio", "provider", "model"] as const) {
+  for (const key of ["stdio", "http", "provider", "model"] as const) {
     if (config[key] !== undefined && typeof config[key] !== "string") {
       throw new Error(`"${key}" in ${path} must be a string.`);
     }

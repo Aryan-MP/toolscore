@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { MockProvider } from "../src/providers/mock.js";
 import { generateTemplate, generateWithLlm, toolsetHash } from "../src/taskgen/generate.js";
 import { findConfusablePairs } from "../src/taskgen/similarity.js";
-import { makeTool } from "./helpers.js";
+import { fakeProvider, makeTool } from "./helpers.js";
 
 const docs = makeTool("search_docs", "Search for documents and information", { query: { type: "string" } });
 const kb = makeTool("search_kb", "Search the knowledge base for information", { query: { type: "string" } });
@@ -30,20 +30,16 @@ test("tools with no usable words are never paired", () => {
 test("lexical baseline picks the tool with most shared words and lifts arguments", async () => {
   const mock = new MockProvider();
   const tools = [weather, docs, kb];
-  assert.deepEqual(await mock.selectTool('look in the knowledge base for "sso setup"', tools), {
-    toolName: "search_kb",
-    arguments: { query: "sso setup" },
-  });
-  assert.deepEqual(await mock.selectTool("rain in the next 3 days", tools), {
-    toolName: "forecast",
-    arguments: { days: 3 },
-  });
+  assert.deepEqual((await mock.ask('look in the knowledge base for "sso setup"', tools)).steps, [
+    [{ name: "search_kb", args: { query: "sso setup" } }],
+  ]);
+  assert.deepEqual((await mock.ask("rain in the next 3 days", tools)).steps, [[{ name: "forecast", args: { days: 3 } }]]);
 });
 
 test("lexical baseline calls nothing when no words overlap, and the first tool wins a tie", async () => {
   const mock = new MockProvider();
-  assert.equal(await mock.selectTool("please book a flight", [docs, kb]), null);
-  assert.equal((await mock.selectTool("search", [kb, docs]))?.toolName, "search_kb");
+  assert.deepEqual((await mock.ask("please book a flight", [docs, kb])).steps, []);
+  assert.equal((await mock.ask("search", [kb, docs])).steps[0][0].name, "search_kb");
 });
 
 test("toolset hash ignores tool order but not content", () => {
@@ -62,9 +58,8 @@ test("template tasks carry their labels in the request text", () => {
   }
 });
 
-function generator(reply: (prompt: string) => string) {
-  return { name: "fake", model: "fake", selectTool: async () => null, complete: async (p: string) => reply(p) };
-}
+const generator = (reply: (prompt: string) => string) =>
+  fakeProvider(async () => ({ steps: [] }), { complete: async (p) => reply(p) });
 
 test("generated tasks: half of a confusable tool's budget is adversarial", async () => {
   const { tasks, failedBatches } = await generateWithLlm(
@@ -106,4 +101,14 @@ test("unusable items in a generation reply are skipped", async () => {
   const reply = '[null, 7, {"request": "short"}, {"request": "a long enough request"}]';
   const { tasks } = await generateWithLlm([weather], generator(() => reply), 1);
   assert.deepEqual(tasks.map((t) => [t.request, t.expectedParams]), [["a long enough request", {}]]);
+});
+
+test("no request is written for a deprecated tool, because avoiding it is right", async () => {
+  const old = makeTool("old_search", "DEPRECATED: use search_docs instead.");
+  assert.deepEqual([...new Set(generateTemplate([old, docs], 2).map((t) => t.expectedTool))], ["search_docs"]);
+  const writer = fakeProvider(async () => ({ steps: [] }), {
+    complete: async () => JSON.stringify([{ request: "find the signed contract", expectedParams: {} }]),
+  });
+  const { tasks } = await generateWithLlm([old, docs], writer, 1);
+  assert.deepEqual(tasks.map((t) => t.expectedTool), ["search_docs"]);
 });

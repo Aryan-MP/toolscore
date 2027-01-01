@@ -4,7 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { Task, TaskResult, ToolDef } from "../src/types.js";
+import type { Provider, Reply } from "../src/providers/index.js";
+import { judge } from "../src/runner.js";
+import { scoreResults } from "../src/scoring.js";
+import type { ScanResult, Task, TaskResult, ToolDef } from "../src/types.js";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const TSX = import.meta.resolve("tsx");
@@ -76,23 +79,28 @@ export function makeTool(name: string, description = "", properties: Record<stri
   return { name, description, inputSchema: { type: "object", properties } };
 }
 
-export function makeTask(expectedTool: string, expectedParams: Task["expectedParams"] = {}): Task {
-  return { id: "t", request: `request for ${expectedTool}`, expectedTool, expectedParams };
+export function makeTask(expectedTool: string, expectedParams: Task["expectedParams"] = {}, id = "t"): Task {
+  return { id, request: `request for ${expectedTool}`, expectedTool, expectedParams };
 }
 
-export function makeResult(
-  expected: string,
-  called: string | null,
-  opts: { params?: Task["expectedParams"]; paramsCorrect?: boolean; providerError?: string } = {}
-): TaskResult {
-  const selectionCorrect = expected === called;
+/** A task with one attempt per entry: the names of the tools called, or "error". */
+export function makeResult(expected: string, attempts: Array<string[] | "error">, id = "t"): TaskResult {
+  const task = makeTask(expected, {}, id);
   return {
-    task: makeTask(expected, opts.params),
-    calledTool: called,
-    calledArgs: {},
-    selectionCorrect,
-    paramsCorrect: opts.paramsCorrect ?? selectionCorrect,
-    paramMismatches: [],
-    ...(opts.providerError ? { providerError: opts.providerError } : {}),
+    task,
+    attempts: attempts.map((names) =>
+      names === "error"
+        ? { outcome: "error", calls: [], callsPerReply: [], argsCorrect: null, argMismatches: [], error: "timeout" }
+        : judge(task, { steps: [names.map((name) => ({ name, args: {} }))] }, [])
+    ),
   };
+}
+
+export const scanOf = (results: TaskResult[]): ScanResult =>
+  scoreResults(results, {
+    server: "s", provider: "p", model: "m", generator: "g", toolsetHash: "h", toolCount: 3, runs: 1,
+  });
+
+export function fakeProvider(ask: (request: string) => Promise<Reply>, extra: Partial<Provider> = {}): Provider {
+  return { name: "fake", model: "fake", concurrency: 2, ask, complete: async () => "", ...extra };
 }

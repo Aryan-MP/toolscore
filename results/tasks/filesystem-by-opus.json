@@ -1,0 +1,950 @@
+{
+  "version": 1,
+  "toolsetHash": "488f68669871",
+  "generator": "claude-code/claude-opus-5-6",
+  "createdAt": "2027-01-01T15:23:03.096Z",
+  "tasks": [
+    {
+      "id": "9dff1f83",
+      "request": "Our nightly backup died sometime before dawn and I need to know what went wrong. The job logs to /var/log/backup/nightly.log, which is huge by now, but whatever killed it should be in the final 80 lines. What was the error?",
+      "expectedTool": "read_text_file",
+      "expectedParams": {
+        "path": "/var/log/backup/nightly.log",
+        "tail": 80
+      }
+    },
+    {
+      "id": "c122a215",
+      "request": "I'm about to write an import script for /data/exports/customers_2026.csv and don't know what the columns are called or how the dates are formatted. It has millions of rows, so just show me the opening 15 and I can work it out from there.",
+      "expectedTool": "read_text_file",
+      "expectedParams": {
+        "path": "/data/exports/customers_2026.csv",
+        "head": 15
+      }
+    },
+    {
+      "id": "f5931088",
+      "request": "I'm joining the payments team on Monday and was told that everything about how they handle on-call handoffs is explained in /home/shared/payments/ONCALL.md. Can you go through it and tell me who I should page first if a settlement job fails?",
+      "expectedTool": "read_text_file",
+      "expectedParams": {
+        "path": "/home/shared/payments/ONCALL.md"
+      }
+    },
+    {
+      "id": "5fcf31bd",
+      "request": "Our podcast episode cuts out partway through and the sound engineer blames the export. The audio program left its running log at \"/projects/podcast/ep42_audio_export.log\". What do the final 40 entries say went wrong?",
+      "expectedTool": "read_text_file",
+      "expectedParams": {
+        "path": "/projects/podcast/ep42_audio_export.log",
+        "tail": 40
+      },
+      "adversarialAgainst": "read_media_file"
+    },
+    {
+      "id": "3f49e2f7",
+      "request": "I'm captioning the product launch video and want to be sure the opening dialogue is worded properly. Show me the first 25 lines of \"/media/launch/launch_video.srt\" so I can proofread the wording against the script.",
+      "expectedTool": "read_text_file",
+      "expectedParams": {
+        "path": "/media/launch/launch_video.srt",
+        "head": 25
+      },
+      "adversarialAgainst": "read_media_file"
+    },
+    {
+      "id": "50d5b756",
+      "request": "Our logo looks fine in the browser, but the designer swears the wrong shade of blue is hardcoded in the markup. Pull up the source of \"/site/assets/logo.svg\" and tell me which hex colour codes are written in it. I don't need to see the picture itself, just the XML.",
+      "expectedTool": "read_text_file",
+      "expectedParams": {
+        "path": "/site/assets/logo.svg"
+      },
+      "adversarialAgainst": "read_media_file"
+    },
+    {
+      "id": "f0b45cb2",
+      "request": "My contractor dropped a snapshot of the cracked kitchen ceiling at \"renovation/ceiling-crack.jpg\" and I'm not on site. Can you take a look at it and tell me whether the crack seems to run along the joint or straight across the plaster?",
+      "expectedTool": "read_media_file",
+      "expectedParams": {
+        "path": "renovation/ceiling-crack.jpg"
+      }
+    },
+    {
+      "id": "d3326812",
+      "request": "I can't make out what my landlord says in the voicemail I saved at \"voicemails/landlord-dec-14.mp3\". Please listen to it and tell me what day they want to come by.",
+      "expectedTool": "read_media_file",
+      "expectedParams": {
+        "path": "voicemails/landlord-dec-14.mp3"
+      }
+    },
+    {
+      "id": "aecafe7c",
+      "request": "A designer sent over two logo ideas and I'm leaning towards the one saved at \"branding/logo-draft-b.png\". Could you look at it and tell me honestly whether the lettering is still legible against that background colour?",
+      "expectedTool": "read_media_file",
+      "expectedParams": {
+        "path": "branding/logo-draft-b.png"
+      }
+    },
+    {
+      "id": "21fbf096",
+      "request": "Somebody photographed the whiteboard after our pricing meeting and saved it at /projects/q3/whiteboard_pricing.jpg. Can you go through it and tell me what was written in the column under \"Enterprise\"? I need the exact wording for my recap.",
+      "expectedTool": "read_media_file",
+      "expectedParams": {
+        "path": "/projects/q3/whiteboard_pricing.jpg"
+      },
+      "adversarialAgainst": "read_text_file"
+    },
+    {
+      "id": "6c0949b9",
+      "request": "Please look at /home/dana/receipts/hotel_lisbon.png and tell me the total and the checkout date printed at the bottom. It's a scan of the paper slip from the front desk, and I have to put those two lines in my expense claim.",
+      "expectedTool": "read_media_file",
+      "expectedParams": {
+        "path": "/home/dana/receipts/hotel_lisbon.png"
+      },
+      "adversarialAgainst": "read_text_file"
+    },
+    {
+      "id": "417837a4",
+      "request": "Our app died with a long error last night and the only thing the customer sent was a screenshot, which I saved as /support/case_4471/crash_dialog.png. What does the message say, word for word, and which line number does it complain about?",
+      "expectedTool": "read_media_file",
+      "expectedParams": {
+        "path": "/support/case_4471/crash_dialog.png"
+      },
+      "adversarialAgainst": "read_text_file"
+    },
+    {
+      "id": "ac749af4",
+      "request": "Staging boots fine but production keeps crashing on startup, and I suspect a setting has drifted between the two. Look through \"/srv/app/config/staging.yaml\" and \"/srv/app/config/production.yaml\" and tell me where they disagree.",
+      "expectedTool": "read_multiple_files",
+      "expectedParams": {
+        "paths": [
+          "/srv/app/config/staging.yaml",
+          "/srv/app/config/production.yaml"
+        ]
+      }
+    },
+    {
+      "id": "e29d476c",
+      "request": "I'm walking into a board meeting and never got to the regional updates my leads wrote. Brief me on what \"/home/dana/reports/emea_q3.md\", \"/home/dana/reports/apac_q3.md\" and \"/home/dana/reports/latam_q3.md\" say, and which region sounds most worried.",
+      "expectedTool": "read_multiple_files",
+      "expectedParams": {
+        "paths": [
+          "/home/dana/reports/emea_q3.md",
+          "/home/dana/reports/apac_q3.md",
+          "/home/dana/reports/latam_q3.md"
+        ]
+      }
+    },
+    {
+      "id": "935c3b1b",
+      "request": "Checkout started double-charging customers last night. I think the bug is in how \"/workspace/shop/src/cart.ts\" hands the total over to \"/workspace/shop/src/payment.ts\". Can you trace the logic across both and explain what's going wrong? Don't change anything yet.",
+      "expectedTool": "read_multiple_files",
+      "expectedParams": {
+        "paths": [
+          "/workspace/shop/src/cart.ts",
+          "/workspace/shop/src/payment.ts"
+        ]
+      }
+    },
+    {
+      "id": "ef4aa9c4",
+      "request": "We're down to two finalists for the backend role and I have to pick one today. Their resumes are at \"/data/hiring/okafor_resume.txt\" and \"/data/hiring/lindqvist_resume.txt\". Who has the stronger distributed systems background?",
+      "expectedTool": "read_multiple_files",
+      "expectedParams": {
+        "paths": [
+          "/data/hiring/okafor_resume.txt",
+          "/data/hiring/lindqvist_resume.txt"
+        ]
+      }
+    },
+    {
+      "id": "14549018",
+      "request": "My co-author and I each drafted our own opening chapter, and we need an outside opinion on which one hooks you faster. Mine is \"/home/lee/novel/ch1_lee.md\" and theirs is \"/home/lee/novel/ch1_sam.md\". Be brutally honest.",
+      "expectedTool": "read_multiple_files",
+      "expectedParams": {
+        "paths": [
+          "/home/lee/novel/ch1_lee.md",
+          "/home/lee/novel/ch1_sam.md"
+        ]
+      }
+    },
+    {
+      "id": "44174119",
+      "request": "Something knocked out our login service around 02:15 and I need to piece together the order of events. Go through \"/var/log/auth/gateway.log\", \"/var/log/auth/session.log\" and \"/var/log/auth/db.log\", which are all pretty short, and give me one combined timeline.",
+      "expectedTool": "read_multiple_files",
+      "expectedParams": {
+        "paths": [
+          "/var/log/auth/gateway.log",
+          "/var/log/auth/session.log",
+          "/var/log/auth/db.log"
+        ]
+      }
+    },
+    {
+      "id": "81a37ca1",
+      "request": "Our web crawler policy changed this morning. Whatever /srv/site/robots.txt says right now is obsolete, and I don't care about keeping any of it. From now on the only thing in there should be \"User-agent: * Disallow: /private/\".",
+      "expectedTool": "write_file",
+      "expectedParams": {
+        "path": "/srv/site/robots.txt",
+        "content": "User-agent: * Disallow: /private/"
+      }
+    },
+    {
+      "id": "4be588c3",
+      "request": "Our deploy script keeps crashing because it looks for /srv/app/VERSION and nothing is there. The app folder itself is fine. Please get that in place so the script finds exactly \"2.14.0\" when it looks.",
+      "expectedTool": "write_file",
+      "expectedParams": {
+        "path": "/srv/app/VERSION",
+        "content": "2.14.0"
+      }
+    },
+    {
+      "id": "666b9417",
+      "request": "I just switched laptops and git has no idea which junk to skip in my project. Nothing is set up for that yet at /home/dana/projects/shop/.gitignore, so please sort it out. The single rule I need is \"node_modules/\".",
+      "expectedTool": "write_file",
+      "expectedParams": {
+        "path": "/home/dana/projects/shop/.gitignore",
+        "content": "node_modules/"
+      }
+    },
+    {
+      "id": "3086a972",
+      "request": "The lobby screen displays whatever is in /srv/signage/message.txt, and it's still showing last month's holiday greeting. Wipe that greeting out entirely so visitors see just this: \"Welcome! Visitor check-in is on Floor 3.\"",
+      "expectedTool": "write_file",
+      "expectedParams": {
+        "path": "/srv/signage/message.txt",
+        "content": "Welcome! Visitor check-in is on Floor 3."
+      }
+    },
+    {
+      "id": "60aba25c",
+      "request": "I'm heading out and my housemate needs instructions for the cat. They'll look on our shared drive for /home/lee/shared/cat-care.md, which isn't there yet. Have it say \"Feed Miso half a cup at 7am and 6pm. Vet: 555-0142.\"",
+      "expectedTool": "write_file",
+      "expectedParams": {
+        "path": "/home/lee/shared/cat-care.md",
+        "content": "Feed Miso half a cup at 7am and 6pm. Vet: 555-0142."
+      }
+    },
+    {
+      "id": "ce4d882b",
+      "request": "Someone filled /opt/worker/settings.json with garbage and the service won't boot. None of it is worth salvaging, so start it over from scratch with only this inside: \"{\\\"retries\\\": 5, \\\"timeout\\\": 30}\"",
+      "expectedTool": "write_file",
+      "expectedParams": {
+        "path": "/opt/worker/settings.json",
+        "content": "{\"retries\": 5, \"timeout\": 30}"
+      }
+    },
+    {
+      "id": "74b0947c",
+      "request": "I just got back from a run and want today's in my training history at logs/running.txt. Everything from earlier weeks has to stay as it is, with this showing up after the most recent one: \"2027-01-01 | 8.4 km | 46:10\"",
+      "expectedTool": "append_file",
+      "expectedParams": {
+        "path": "logs/running.txt",
+        "content": "2027-01-01 | 8.4 km | 46:10"
+      }
+    },
+    {
+      "id": "84fc0661",
+      "request": "We finished another production rollout. Our running deploy history lives in ops/deploys.log, oldest at the top and latest at the bottom. Please record this one in its chronological spot, leaving the earlier records alone: \"2026-12-30 v4.12.0 shipped by Marta\"",
+      "expectedTool": "append_file",
+      "expectedParams": {
+        "path": "ops/deploys.log",
+        "content": "2026-12-30 v4.12.0 shipped by Marta"
+      }
+    },
+    {
+      "id": "c363b9ce",
+      "request": "Another expense came in from the Lisbon trip. Tack this row on beneath all the others in finance/lisbon_trip.csv, and don't disturb the ones I've already logged: \"2026-11-18,Taxi to airport,23.50\"",
+      "expectedTool": "append_file",
+      "expectedParams": {
+        "path": "finance/lisbon_trip.csv",
+        "content": "2026-11-18,Taxi to airport,23.50"
+      }
+    },
+    {
+      "id": "eb9ea199",
+      "request": "Someone recommended a book at dinner and I'll forget it by morning. My reading wishlist is in personal/books.md, in the order I heard about them, so put this one last and keep all my earlier picks: \"- Piranesi by Susanna Clarke\"",
+      "expectedTool": "append_file",
+      "expectedParams": {
+        "path": "personal/books.md",
+        "content": "- Piranesi by Susanna Clarke"
+      }
+    },
+    {
+      "id": "9e3a4755",
+      "request": "I'm on call and need the incident timeline in incidents/db-outage.md kept up to date as things unfold. The latest development goes below everything recorded so far, and the earlier history must survive untouched: \"14:32 UTC - replica promoted to primary\"",
+      "expectedTool": "append_file",
+      "expectedParams": {
+        "path": "incidents/db-outage.md",
+        "content": "14:32 UTC - replica promoted to primary"
+      }
+    },
+    {
+      "id": "e007fd51",
+      "request": "The greenhouse sensor was down, so I took a reading by hand. Can you log it as the latest measurement in greenhouse/temps.csv, after all the previous ones, without losing any of them? It's \"2026-12-31T07:00,18.6\"",
+      "expectedTool": "append_file",
+      "expectedParams": {
+        "path": "greenhouse/temps.csv",
+        "content": "2026-12-31T07:00,18.6"
+      }
+    },
+    {
+      "id": "3bb332a4",
+      "request": "Our staging server moved last night and the app can't reach its database anymore. In /srv/shop/config/database.yml the host still says \"db-old.internal\" and it should be \"db-west.internal\". Everything else in there is correct, so please leave it alone.",
+      "expectedTool": "edit_file",
+      "expectedParams": {
+        "path": "/srv/shop/config/database.yml",
+        "edits": [
+          {
+            "oldText": "db-old.internal",
+            "newText": "db-west.internal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "eeb0c46c",
+      "request": "I misspelled a client's name in the proposal going out this afternoon. Halfway through /home/maria/proposals/harbor_pitch.md it says \"Jon Petersen\", but he spells it \"John Pedersen\". Can you fix that one spot and keep the rest of my wording as it is?",
+      "expectedTool": "edit_file",
+      "expectedParams": {
+        "path": "/home/maria/proposals/harbor_pitch.md",
+        "edits": [
+          {
+            "oldText": "Jon Petersen",
+            "newText": "John Pedersen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "84c37cf6",
+      "request": "Customers keep getting logged out too quickly. The setting in /opt/portal/settings.ini currently reads \"session_timeout=15\" and we agreed on \"session_timeout=60\". Please bump it without disturbing the other settings around it.",
+      "expectedTool": "edit_file",
+      "expectedParams": {
+        "path": "/opt/portal/settings.ini",
+        "edits": [
+          {
+            "oldText": "session_timeout=15",
+            "newText": "session_timeout=60"
+          }
+        ]
+      }
+    },
+    {
+      "id": "47d22012",
+      "request": "The team dinner got pushed back. The invitation at /home/lee/events/invite.html still tells people \"Thursday, March 11\" when it should now say \"Friday, March 19\". Please correct the date and leave the venue and menu details as they are.",
+      "expectedTool": "edit_file",
+      "expectedParams": {
+        "path": "/home/lee/events/invite.html",
+        "edits": [
+          {
+            "oldText": "Thursday, March 11",
+            "newText": "Friday, March 19"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f8007c29",
+      "request": "I'm nervous about touching the production proxy setup, so don't save anything yet. Just let me see how /etc/nginx/conf.d/api.conf would end up if \"listen 8080;\" became \"listen 9090;\" and the rest stayed the same.",
+      "expectedTool": "edit_file",
+      "expectedParams": {
+        "path": "/etc/nginx/conf.d/api.conf",
+        "edits": [
+          {
+            "oldText": "listen 8080;",
+            "newText": "listen 9090;"
+          }
+        ],
+        "dryRun": true
+      }
+    },
+    {
+      "id": "e89ea353",
+      "request": "Checkout is charging people the wrong tax since the rate went up on January 1. Inside /app/src/billing/tax.py there's \"VAT_RATE = 0.19\", and it needs to be \"VAT_RATE = 0.21\". The surrounding code works fine, so only that value should be different afterwards.",
+      "expectedTool": "edit_file",
+      "expectedParams": {
+        "path": "/app/src/billing/tax.py",
+        "edits": [
+          {
+            "oldText": "VAT_RATE = 0.19",
+            "newText": "VAT_RATE = 0.21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3540189a",
+      "request": "My photographer is dropping off the raw shots from the Hendricks wedding tonight and I have nowhere to put them yet. Please get an empty spot ready at \"photos/2027/hendricks-wedding\" so they can start dragging images in as soon as they arrive.",
+      "expectedTool": "create_directory",
+      "expectedParams": {
+        "path": "photos/2027/hendricks-wedding"
+      }
+    },
+    {
+      "id": "216096a7",
+      "request": "Our nightly backup job crashed again because the place it dumps its output, \"backups/postgres/nightly\", isn't there on this machine. Nothing needs to go in it right now, the job fills it by itself. Can you sort that out before the next run?",
+      "expectedTool": "create_directory",
+      "expectedParams": {
+        "path": "backups/postgres/nightly"
+      }
+    },
+    {
+      "id": "2be62730",
+      "request": "I'm onboarding a client called Marlowe Dental on Monday and want an empty folder waiting for their paperwork at \"clients/marlowe-dental/contracts\". I don't think there's anything for them under clients yet, so add whatever levels are missing along the way.",
+      "expectedTool": "create_directory",
+      "expectedParams": {
+        "path": "clients/marlowe-dental/contracts"
+      }
+    },
+    {
+      "id": "b1f4261d",
+      "request": "I'm about to export 40 invoices from my accounting app, and its save dialog only lets me pick a location that's already on disk. I want them to land in \"finance/invoices/2026-Q4\", which isn't there yet. Can you get that ready? I'll run the export myself.",
+      "expectedTool": "create_directory",
+      "expectedParams": {
+        "path": "finance/invoices/2026-Q4"
+      }
+    },
+    {
+      "id": "b31f6895",
+      "request": "The install guide for our log shipper says \"var/spool/shipper\" has to be present before the first launch, or the service quits. I can't remember whether I already did that step on this box. Please just make sure it's taken care of, and leave it alone if it's already in place.",
+      "expectedTool": "create_directory",
+      "expectedParams": {
+        "path": "var/spool/shipper"
+      }
+    },
+    {
+      "id": "5b6da3fe",
+      "request": "I'm starting a biology course next week and like to keep each week's handouts apart. Could you give me an empty folder for the first one at \"school/biology-101/week-01\"? I'll drop the PDFs in after class.",
+      "expectedTool": "create_directory",
+      "expectedParams": {
+        "path": "school/biology-101/week-01"
+      }
+    },
+    {
+      "id": "1474b9a6",
+      "request": "A contractor just handed over their work and dropped everything in \"/srv/handoff/acme-portal\". I haven't looked at it yet. What's sitting at the top level there? Just the names, and whether each one is a folder or a document. Don't dig any deeper or open anything.",
+      "expectedTool": "list_directory",
+      "expectedParams": {
+        "path": "/srv/handoff/acme-portal"
+      }
+    },
+    {
+      "id": "13b67193",
+      "request": "I'm about to pick a name for my next database migration and don't want to clash with what my teammates already added. Tell me what everything in \"/home/dev/shop/db/migrations\" is called right now. It's all on one level, and I only care about the names.",
+      "expectedTool": "list_directory",
+      "expectedParams": {
+        "path": "/home/dev/shop/db/migrations"
+      }
+    },
+    {
+      "id": "1a1600f2",
+      "request": "My accountant asked which months of bank statements I've saved so far. They all sit loose in \"/Users/maria/Documents/statements-2024\", each named after its month. Can you tell me which ones are there so I can work out what's missing? No need to look at the statements themselves.",
+      "expectedTool": "list_directory",
+      "expectedParams": {
+        "path": "/Users/maria/Documents/statements-2024"
+      }
+    },
+    {
+      "id": "0a97daaa",
+      "request": "I'm about to clear out \"/Users/dana/Downloads\" because my laptop is running low on space. Before I decide anything, tell me what's sitting at the top level there and which of those are folders versus loose documents. I don't care how heavy anything is, and please don't dig into the subfolders.",
+      "expectedTool": "list_directory",
+      "expectedParams": {
+        "path": "/Users/dana/Downloads"
+      },
+      "adversarialAgainst": "list_directory_with_sizes"
+    },
+    {
+      "id": "08412df6",
+      "request": "Our backup drive filled up overnight and I've already got the disk usage numbers from IT. What I'm missing is simply what things are called in \"/srv/backups/nightly\", first level only, so I can tick them off against my paper checklist. Leave out the megabytes, they'd just clutter it.",
+      "expectedTool": "list_directory",
+      "expectedParams": {
+        "path": "/srv/backups/nightly"
+      },
+      "adversarialAgainst": "list_directory_with_sizes"
+    },
+    {
+      "id": "50b82cbf",
+      "request": "A contractor says they dropped all the big video exports into \"/projects/harbor-film/deliverables\" last night. I have no idea what they named them or whether they grouped them into subfolders. Can you check what landed there, just the immediate level? How much room they take up doesn't matter to me, only what's present.",
+      "expectedTool": "list_directory",
+      "expectedParams": {
+        "path": "/projects/harbor-film/deliverables"
+      },
+      "adversarialAgainst": "list_directory_with_sizes"
+    },
+    {
+      "id": "062ae27e",
+      "request": "My laptop is nearly out of disk space and I suspect a handful of huge videos sitting loose in \"/Users/maya/Downloads\" are to blame. Show me what's hogging the most room there, heaviest at the top, so I can decide what to get rid of. Don't remove anything yet.",
+      "expectedTool": "list_directory_with_sizes",
+      "expectedParams": {
+        "path": "/Users/maya/Downloads",
+        "sortBy": "size"
+      }
+    },
+    {
+      "id": "1ed25e84",
+      "request": "Our mail gateway rejects any attachment over 25 MB. Everything I need to send the client is sitting loose in \"/srv/projects/harbor-bid/deliverables\". Go through it alphabetically and tell me how many MB each item is, plus what it all adds up to, so I can plan which ones go in which email.",
+      "expectedTool": "list_directory_with_sizes",
+      "expectedParams": {
+        "path": "/srv/projects/harbor-bid/deliverables",
+        "sortBy": "name"
+      }
+    },
+    {
+      "id": "2b8379f0",
+      "request": "The nightly database dumps all land in \"/var/backups/postgres\", and I think a few of them got cut off partway because they look suspiciously tiny next to the others. Rank them from heaviest to lightest in terms of bytes so the stunted ones stand out at the bottom. I don't need to see what's inside any of them.",
+      "expectedTool": "list_directory_with_sizes",
+      "expectedParams": {
+        "path": "/var/backups/postgres",
+        "sortBy": "size"
+      }
+    },
+    {
+      "id": "38b9de23",
+      "request": "My laptop is nearly out of space and I'm fairly sure \"/Users/maya/Downloads\" is to blame. Show me what's sitting in there, just the top level, with the biggest space hogs at the top so I know what to get rid of first.",
+      "expectedTool": "list_directory_with_sizes",
+      "expectedParams": {
+        "path": "/Users/maya/Downloads",
+        "sortBy": "size"
+      },
+      "adversarialAgainst": "list_directory"
+    },
+    {
+      "id": "2c6b8d00",
+      "request": "I'm about to hand over everything sitting in \"/srv/projects/client-handoff\" and their mail gateway bounces any attachment over 25 MB. Run through what's in that folder in alphabetical order, no need to go into subfolders, and let me see how many MB each item is so I can check them off against my manifest.",
+      "expectedTool": "list_directory_with_sizes",
+      "expectedParams": {
+        "path": "/srv/projects/client-handoff",
+        "sortBy": "name"
+      },
+      "adversarialAgainst": "list_directory"
+    },
+    {
+      "id": "a6e3adb6",
+      "request": "What's in \"/var/backups/postgres\" right now? Last night's dump should dwarf everything else there, and I suspect one of them got cut off partway and came out at practically nothing. Put the heaviest first so any runt stands out at the bottom; the top level is all I need.",
+      "expectedTool": "list_directory_with_sizes",
+      "expectedParams": {
+        "path": "/var/backups/postgres",
+        "sortBy": "size"
+      },
+      "adversarialAgainst": "list_directory"
+    },
+    {
+      "id": "d59f0f8b",
+      "request": "I just inherited a codebase from a contractor who left no docs, and I need to get my bearings before Monday. Show me how everything under \"/projects/billing-service\" is organized, all the way down through every nested folder, so I can see what sits inside what. Skip \"node_modules\", it would just drown out the rest. I don't need to see any code yet.",
+      "expectedTool": "directory_tree",
+      "expectedParams": {
+        "path": "/projects/billing-service",
+        "excludePatterns": [
+          "node_modules"
+        ]
+      }
+    },
+    {
+      "id": "34d37804",
+      "request": "I'm drawing a sitemap-style diagram of our shared drive for new hires. For \"/shared/marketing\", give me the nested outline of folders and the documents they hold, going 3 layers down and no further. I want the parent-child relationships preserved so I can turn it straight into boxes and arrows.",
+      "expectedTool": "directory_tree",
+      "expectedParams": {
+        "path": "/shared/marketing",
+        "depth": 3
+      }
+    },
+    {
+      "id": "7d6d1ea8",
+      "request": "My thesis supervisor says my research archive is a maze and wants to see how I've arranged it before suggesting a reorganization. Can you map out the whole hierarchy of \"/home/lena/thesis-archive\", from the top folder down to the innermost subfolder, showing where each item is nested? Just the layout, not what's written in anything.",
+      "expectedTool": "directory_tree",
+      "expectedParams": {
+        "path": "/home/lena/thesis-archive"
+      }
+    },
+    {
+      "id": "99b5cd4a",
+      "request": "I just inherited a project at \"/srv/projects/billing-portal\" and need to see what's in there. Not just what sits at the top: I want to know what's inside every folder, and the folders within those, all the way to the bottom, in one go so I can sketch how it's organized. Skip anything under \"node_modules\", it would drown out everything else.",
+      "expectedTool": "directory_tree",
+      "expectedParams": {
+        "path": "/srv/projects/billing-portal",
+        "excludePatterns": [
+          "node_modules"
+        ]
+      },
+      "adversarialAgainst": "list_directory"
+    },
+    {
+      "id": "3b874e48",
+      "request": "What's in \"/data/shared/marketing\"? I'm onboarding a new hire tomorrow and want to show them how things are nested there: the main folders, what each of those holds, and what's inside those in turn. Stop after 3 levels, beyond that it's just clutter. Names are enough, I don't care how big anything is.",
+      "expectedTool": "directory_tree",
+      "expectedParams": {
+        "path": "/data/shared/marketing",
+        "depth": 3
+      },
+      "adversarialAgainst": "list_directory"
+    },
+    {
+      "id": "5ebf0712",
+      "request": "Can you show me what's sitting in \"/home/dana/thesis\"? I've buried chapters inside folders inside other folders over the years, and I want one complete picture of what lives under what, however deep it goes, so I can plan a cleanup. Leave out \".git\", I never touch that stuff.",
+      "expectedTool": "directory_tree",
+      "expectedParams": {
+        "path": "/home/dana/thesis",
+        "excludePatterns": [
+          ".git"
+        ]
+      },
+      "adversarialAgainst": "list_directory"
+    },
+    {
+      "id": "c2d7b501",
+      "request": "I made a typo when I saved my budget spreadsheet last night: it's sitting at \"finance/bugdet_2026.xlsx\" and it should be \"finance/budget_2026.xlsx\". Please fix that for me. What's inside is fine, and I don't want the misspelled one hanging around.",
+      "expectedTool": "move_file",
+      "expectedParams": {
+        "source": "finance/bugdet_2026.xlsx",
+        "destination": "finance/budget_2026.xlsx"
+      }
+    },
+    {
+      "id": "8916cef5",
+      "request": "The Hartwell contract is finally signed, so \"drafts/hartwell_contract.pdf\" doesn't belong with the unfinished stuff anymore. It should live at \"signed/hartwell_contract.pdf\" from now on, and only there. The signed folder is already set up and has nothing by that name.",
+      "expectedTool": "move_file",
+      "expectedParams": {
+        "source": "drafts/hartwell_contract.pdf",
+        "destination": "signed/hartwell_contract.pdf"
+      }
+    },
+    {
+      "id": "a831e1ae",
+      "request": "Our team stopped calling the project Bluebird and now it's Kestrel. Everything we have for it sits under \"projects/bluebird\", and I want that whole folder to be known as \"projects/kestrel\" instead, with all its contents intact and no trace of the old title left in projects.",
+      "expectedTool": "move_file",
+      "expectedParams": {
+        "source": "projects/bluebird",
+        "destination": "projects/kestrel"
+      }
+    },
+    {
+      "id": "47cd80bb",
+      "request": "Our accountant only looks in \"finance/2026/approved\" and the signed invoice is still sitting in my drafts area at \"finance/drafts/invoice_0417.pdf\". Please get it to them as \"finance/2026/approved/invoice_0417.pdf\". Last quarter we had the same invoice showing up in both places and it got paid twice, so it should only turn up in the approved spot afterwards.",
+      "expectedTool": "move_file",
+      "expectedParams": {
+        "source": "finance/drafts/invoice_0417.pdf",
+        "destination": "finance/2026/approved/invoice_0417.pdf"
+      },
+      "adversarialAgainst": "copy_file"
+    },
+    {
+      "id": "fa8a795f",
+      "request": "I need the team to find our pitch deck at \"clients/harbor/pitch_v7_FINAL.pptx\" under the cleaner title \"clients/harbor/pitch.pptx\" before the 3pm call. Same slides, nothing edited, and please don't leave the ugly v7 one lying around next to it, because people keep opening the wrong one.",
+      "expectedTool": "move_file",
+      "expectedParams": {
+        "source": "clients/harbor/pitch_v7_FINAL.pptx",
+        "destination": "clients/harbor/pitch.pptx"
+      },
+      "adversarialAgainst": "copy_file"
+    },
+    {
+      "id": "e17845f2",
+      "request": "The wedding shoot is finished, so I want the whole \"active/okafor_wedding\" folder with all its photos sitting at \"archive/okafor_wedding\" on the big drive. I can't afford to have the photos taking up room twice, and my active area should only show jobs I'm still working on.",
+      "expectedTool": "move_file",
+      "expectedParams": {
+        "source": "active/okafor_wedding",
+        "destination": "archive/okafor_wedding"
+      },
+      "adversarialAgainst": "copy_file"
+    },
+    {
+      "id": "a914bc72",
+      "request": "I'm about to experiment with the settings in /projects/webapp/config.yaml and I'm scared of breaking them. Before I touch anything, set me up with an untouched spare at /projects/webapp/config.yaml.bak so I can fall back on it. The original has to stay right where it is.",
+      "expectedTool": "copy_file",
+      "expectedParams": {
+        "source": "/projects/webapp/config.yaml",
+        "destination": "/projects/webapp/config.yaml.bak"
+      }
+    },
+    {
+      "id": "9092ba6d",
+      "request": "Our January invoice should start out identical to the blank one we always use. Leave /billing/invoice_template.docx in place for next month, and get me a second one just like it at /billing/2027/january_invoice.docx that I can fill in myself. The 2027 folder is already there.",
+      "expectedTool": "copy_file",
+      "expectedParams": {
+        "source": "/billing/invoice_template.docx",
+        "destination": "/billing/2027/january_invoice.docx"
+      }
+    },
+    {
+      "id": "25dd4c04",
+      "request": "The design team wants our logo in their own folder too, but the website still loads it from /site/assets/logo.png, so that one can't go anywhere. Please make the same image available to them at /design/shared/logo.png as well. That folder is ready and has no logo in it yet, and I don't need to see the picture here.",
+      "expectedTool": "copy_file",
+      "expectedParams": {
+        "source": "/site/assets/logo.png",
+        "destination": "/design/shared/logo.png"
+      }
+    },
+    {
+      "id": "0e228e74",
+      "request": "Finance wants the signed contract sitting in their folder by noon, so get \"/projects/legal/acme_signed.pdf\" over to \"/projects/finance/acme_signed.pdf\". Legal still opens theirs every day from where it is now, so that one has to stay put exactly as it is.",
+      "expectedTool": "copy_file",
+      "expectedParams": {
+        "source": "/projects/legal/acme_signed.pdf",
+        "destination": "/projects/finance/acme_signed.pdf"
+      },
+      "adversarialAgainst": "move_file"
+    },
+    {
+      "id": "9008e217",
+      "request": "I'm about to hack away at \"/srv/app/settings.yaml\" and I'm nervous I'll break it. Before I touch anything, I want today's version also sitting at \"/srv/app/settings.yaml.bak\" so I can fall back on it, while the app keeps running off the original name.",
+      "expectedTool": "copy_file",
+      "expectedParams": {
+        "source": "/srv/app/settings.yaml",
+        "destination": "/srv/app/settings.yaml.bak"
+      },
+      "adversarialAgainst": "move_file"
+    },
+    {
+      "id": "a5e5b465",
+      "request": "The January invoice should start out identical to our blank template. Take \"/home/dana/templates/invoice_blank.docx\" and get it into \"/home/dana/invoices/2027-01_invoice.docx\" under that new name, but the template must still be there for me to use again in February.",
+      "expectedTool": "copy_file",
+      "expectedParams": {
+        "source": "/home/dana/templates/invoice_blank.docx",
+        "destination": "/home/dana/invoices/2027-01_invoice.docx"
+      },
+      "adversarialAgainst": "move_file"
+    },
+    {
+      "id": "9fbc4a43",
+      "request": "I exported our customers' card numbers to \"exports/cards_dump.csv\" by mistake and compliance says that spreadsheet can't exist on this machine any more. I don't need a backup, just make it go away for good.",
+      "expectedTool": "delete_file",
+      "expectedParams": {
+        "path": "exports/cards_dump.csv"
+      }
+    },
+    {
+      "id": "324105ea",
+      "request": "The old installer at \"downloads/xcode_beta.dmg\" is hogging 12 GB and I've already finished setting everything up from it. Please get rid of it so I can have the space back; I'll never need it again.",
+      "expectedTool": "delete_file",
+      "expectedParams": {
+        "path": "downloads/xcode_beta.dmg"
+      }
+    },
+    {
+      "id": "8c35290a",
+      "request": "My app refuses to start because a crashed session left \"run/server.pid\" behind, and it thinks another copy is still going. Nothing else is running, I checked. Can you clear that leftover out so it's no longer there at launch?",
+      "expectedTool": "delete_file",
+      "expectedParams": {
+        "path": "run/server.pid"
+      }
+    },
+    {
+      "id": "029ff013",
+      "request": "I'm clearing out what's left of the Hartwell project. The folder itself has to stay because the new team starts using it Monday, but \"/projects/hartwell/old_budget.xlsx\" is still sitting in there and I want it gone for good. I don't need a backup.",
+      "expectedTool": "delete_file",
+      "expectedParams": {
+        "path": "/projects/hartwell/old_budget.xlsx"
+      },
+      "adversarialAgainst": "delete_directory"
+    },
+    {
+      "id": "b27381e2",
+      "request": "Our archive folder is down to its last item, \"/data/archive/2019/customer_export.csv\", and legal says we can't hold on to that spreadsheet any longer. Get rid of it for good, but leave the 2019 folder in place, since the nightly job expects it to be there.",
+      "expectedTool": "delete_file",
+      "expectedParams": {
+        "path": "/data/archive/2019/customer_export.csv"
+      },
+      "adversarialAgainst": "delete_directory"
+    },
+    {
+      "id": "f3bbf718",
+      "request": "There's a thing called \"/home/shared/backup\" that everyone assumes is a folder because it has no extension. It's really a single 2 GB disk image somebody dumped there in March, and we're running out of space. Wipe it out, nobody needs it anymore.",
+      "expectedTool": "delete_file",
+      "expectedParams": {
+        "path": "/home/shared/backup"
+      },
+      "adversarialAgainst": "delete_directory"
+    },
+    {
+      "id": "2f390e86",
+      "request": "I moved the last of the scans out of \"archive/2023-receipts\" this morning, so there's nothing left in there, not even a .DS_Store. It's just a leftover shell cluttering up the archive now. Please get rid of it for good.",
+      "expectedTool": "delete_directory",
+      "expectedParams": {
+        "path": "archive/2023-receipts"
+      }
+    },
+    {
+      "id": "c48b9dca",
+      "request": "We called off the Lisbon offsite before anyone saved a single thing for it, but the folder I set up, \"events/lisbon-offsite\", is still sitting there with zero items inside and people keep asking me about it. I don't want it to exist anymore.",
+      "expectedTool": "delete_directory",
+      "expectedParams": {
+        "path": "events/lisbon-offsite"
+      }
+    },
+    {
+      "id": "5cd39fcc",
+      "request": "A typo in my setup script left me with a stray folder called \"projects/wbesite\" right beside the real \"projects/website\". Nothing ever got saved in the misspelled one, I've checked for hidden stuff too. Can you make the misspelled one go away and leave the good one alone?",
+      "expectedTool": "delete_directory",
+      "expectedParams": {
+        "path": "projects/wbesite"
+      }
+    },
+    {
+      "id": "46e66c8e",
+      "request": "I moved the last of the scanned invoices out of \"/Users/maya/Documents/invoices-2023\" yesterday, so there's nothing left inside it, not even a .DS_Store. Seeing that leftover shell next to my real paperwork bugs me. Get rid of it for good, please.",
+      "expectedTool": "delete_directory",
+      "expectedParams": {
+        "path": "/Users/maya/Documents/invoices-2023"
+      },
+      "adversarialAgainst": "delete_file"
+    },
+    {
+      "id": "a2d8d079",
+      "request": "Our build script stumbles over \"/srv/projects/atlas/report.txt\". Despite the extension, it isn't a document: someone ran mkdir with that name by mistake, and nothing was ever put in it. Please wipe it out so the script can write its real report there later.",
+      "expectedTool": "delete_directory",
+      "expectedParams": {
+        "path": "/srv/projects/atlas/report.txt"
+      },
+      "adversarialAgainst": "delete_file"
+    },
+    {
+      "id": "0e15c6ce",
+      "request": "Can you clean up one last thing from the photo import? I've already trashed every picture that was in \"/home/leo/Pictures/import_tmp\" and checked that no hidden items remain, so now only the bare container is sitting there. I don't need it anymore and won't want it back.",
+      "expectedTool": "delete_directory",
+      "expectedParams": {
+        "path": "/home/leo/Pictures/import_tmp"
+      },
+      "adversarialAgainst": "delete_file"
+    },
+    {
+      "id": "c2d78c4b",
+      "request": "I saved my tax worksheet somewhere beneath /Users/maya/Documents months ago and have no idea which subfolder it ended up in. It's called \"taxes_2023.xlsx\". Where is it?",
+      "expectedTool": "search_files",
+      "expectedParams": {
+        "path": "/Users/maya/Documents",
+        "pattern": "**/taxes_2023.xlsx"
+      }
+    },
+    {
+      "id": "7d850ff9",
+      "request": "Our old build left \".bak\" leftovers scattered at every level of /srv/webapp. Before I decide what to clean up, tell me where each one of them lives.",
+      "expectedTool": "search_files",
+      "expectedParams": {
+        "path": "/srv/webapp",
+        "pattern": "**/*.bak"
+      }
+    },
+    {
+      "id": "b9cb6644",
+      "request": "I just inherited the repo at /home/dev/shop-api and need to know where every \"Dockerfile\" sits, however deeply it's buried, so I can count how many images we build. Just the locations, please.",
+      "expectedTool": "search_files",
+      "expectedParams": {
+        "path": "/home/dev/shop-api",
+        "pattern": "**/Dockerfile"
+      }
+    },
+    {
+      "id": "d486d174",
+      "request": "Where are all the \".test.ts\" specs in /home/dev/dashboard, at whatever level they sit? Skip anything that lives in \"node_modules\", since I only care about the ones our team wrote.",
+      "expectedTool": "search_files",
+      "expectedParams": {
+        "path": "/home/dev/dashboard",
+        "pattern": "**/*.test.ts",
+        "excludePatterns": [
+          "node_modules"
+        ]
+      }
+    },
+    {
+      "id": "dacaaacf",
+      "request": "Several teammates each made their own \"migrations\" folder somewhere within /opt/projects/billing, and nobody remembers where. Give me the location of every one so we can plan how to consolidate them.",
+      "expectedTool": "search_files",
+      "expectedParams": {
+        "path": "/opt/projects/billing",
+        "pattern": "**/migrations"
+      }
+    },
+    {
+      "id": "3cff6ed8",
+      "request": "The photographer dropped her raw \".CR2\" shots into a messy nest of subfolders in /data/wedding_shoot. I need to know where each of them ended up, at any level, so I can hand the locations to our retoucher.",
+      "expectedTool": "search_files",
+      "expectedParams": {
+        "path": "/data/wedding_shoot",
+        "pattern": "**/*.CR2"
+      }
+    },
+    {
+      "id": "1208097c",
+      "request": "Our auditor wants to know whether anyone has touched \"/srv/finance/ledger_2026_q3.csv\" since we signed it off on October 14. I don't need to see the figures in it, just the date it was most recently changed.",
+      "expectedTool": "get_file_info",
+      "expectedParams": {
+        "path": "/srv/finance/ledger_2026_q3.csv"
+      }
+    },
+    {
+      "id": "e734c678",
+      "request": "The nightly cron job keeps dying with \"Permission denied\" when it tries to launch \"/opt/jobs/nightly_backup.sh\". Can you check whether the executable bit is actually set on it and who is allowed to run it? Don't change anything.",
+      "expectedTool": "get_file_info",
+      "expectedParams": {
+        "path": "/opt/jobs/nightly_backup.sh"
+      }
+    },
+    {
+      "id": "788bb175",
+      "request": "I suspect \"/data/archive/master.img\" shares its inode with another name elsewhere on the disk, so removing it wouldn't free any space. Can you tell me how many names point to that same inode?",
+      "expectedTool": "get_file_info",
+      "expectedParams": {
+        "path": "/data/archive/master.img"
+      }
+    },
+    {
+      "id": "464b4615",
+      "request": "We're arguing about when the \"/projects/apollo\" folder first came into being. I say it was before the March 2026 kickoff, my colleague says after. Can you settle it? What's inside it doesn't matter.",
+      "expectedTool": "get_file_info",
+      "expectedParams": {
+        "path": "/projects/apollo"
+      }
+    },
+    {
+      "id": "0d3eccd5",
+      "request": "One of our deploy scripts expects \"/var/app/current\" to be a folder, but I have a hunch somebody left a plain document there under that exact name. Which one is it, and when was it put there?",
+      "expectedTool": "get_file_info",
+      "expectedParams": {
+        "path": "/var/app/current"
+      }
+    },
+    {
+      "id": "7b28be29",
+      "request": "Before I email \"/home/maya/exports/customer_dump.sql\" to a vendor, I need to know if it fits under their 25 MB attachment cap, and whether it's still this morning's version or got regenerated later. Please don't open it, it has private customer data.",
+      "expectedTool": "get_file_info",
+      "expectedParams": {
+        "path": "/home/maya/exports/customer_dump.sql"
+      }
+    },
+    {
+      "id": "3efffb23",
+      "request": "Before I hand you the Q3 invoices on my laptop, I'm a bit nervous about privacy. Which parts of my disk can you actually get into right now? Just tell me the boundaries, don't open anything.",
+      "expectedTool": "list_allowed_directories",
+      "expectedParams": {}
+    },
+    {
+      "id": "39dcd07b",
+      "request": "Our security auditor, Priya, is asking me to document the full scope of your reach on this machine for her January 15 review. What locations have you been granted? I need the top-level places only, not what's inside them.",
+      "expectedTool": "list_allowed_directories",
+      "expectedParams": {}
+    },
+    {
+      "id": "b4f83023",
+      "request": "I just changed the startup config to add a second folder, \"/srv/reports\", to your sandbox and restarted everything. Can you confirm the new setting took effect and tell me everywhere you're permitted to work now?",
+      "expectedTool": "list_allowed_directories",
+      "expectedParams": {}
+    },
+    {
+      "id": "a73a6a24",
+      "request": "You turned me down twice this morning, saying the spot I picked was off limits. I don't want to keep guessing. Where on this computer are you permitted to operate?",
+      "expectedTool": "list_allowed_directories",
+      "expectedParams": {}
+    },
+    {
+      "id": "023df345",
+      "request": "I'm about to drop 40 scanned contracts somewhere on this computer for you to work through later, but I have no idea where I'd have to put them so you wouldn't be blocked. What are my options?",
+      "expectedTool": "list_allowed_directories",
+      "expectedParams": {}
+    },
+    {
+      "id": "68ac2d95",
+      "request": "A colleague set you up on this workstation and left the company without telling me how they configured you. I don't need to see any documents yet. I only want to know how far your permissions extend across the drive.",
+      "expectedTool": "list_allowed_directories",
+      "expectedParams": {}
+    }
+  ]
+}

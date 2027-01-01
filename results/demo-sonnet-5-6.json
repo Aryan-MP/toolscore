@@ -1,0 +1,2807 @@
+{
+  "version": 2,
+  "server": "tsx demo/flawed-server.ts",
+  "provider": "claude-code",
+  "model": "claude-sonnet-5-6",
+  "generator": "claude-code/claude-sonnet-5-6",
+  "toolsetHash": "a9dbf4757357",
+  "toolCount": 7,
+  "runs": 1,
+  "taskCount": 84,
+  "outcomes": {
+    "exact": 57,
+    "careful": 0,
+    "extra": 26,
+    "unfinished": 0,
+    "wrong": 1,
+    "none": 0,
+    "error": 0
+  },
+  "clean": {
+    "rate": 0.6785714285714286,
+    "low": 0.5727836073115733,
+    "high": 0.7687402264983756,
+    "n": 84
+  },
+  "found": {
+    "rate": 0.9880952380952381,
+    "low": 0.9356030079821146,
+    "high": 0.9978954710984119,
+    "n": 84
+  },
+  "args": {
+    "rate": 0.9879518072289156,
+    "low": 0.9348626221234112,
+    "high": 0.9978700774122952,
+    "n": 83
+  },
+  "callsPerTask": 1.5595238095238095,
+  "overlaps": [
+    {
+      "expected": "find_content",
+      "called": "search_docs",
+      "count": 12
+    },
+    {
+      "expected": "find_content",
+      "called": "search_kb",
+      "count": 12
+    },
+    {
+      "expected": "search_docs",
+      "called": "find_content",
+      "count": 9
+    },
+    {
+      "expected": "search_docs",
+      "called": "search_kb",
+      "count": 8
+    },
+    {
+      "expected": "search_kb",
+      "called": "search_docs",
+      "count": 3
+    },
+    {
+      "expected": "add_document",
+      "called": "search_docs",
+      "count": 1
+    },
+    {
+      "expected": "fetch_account",
+      "called": "get_user",
+      "count": 1
+    }
+  ],
+  "mixups": [
+    {
+      "expected": "get_user",
+      "called": "search_docs",
+      "count": 1
+    },
+    {
+      "expected": "get_user",
+      "called": "search_kb",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "task": {
+        "id": "23dc5a64",
+        "request": "The auditors arrive Thursday and I need to get my hands on the written paperwork covering \"vendor offboarding\". I don't remember what the file was called or where anyone saved it. Can you dig it up?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "vendor offboarding"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "vendor offboarding"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "vendor offboarding"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "vendor offboarding"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "1f734741",
+        "request": "Someone on my team wrote a PDF about \"Kafka partition rebalancing\" a while back. I'd like to read it before I touch the cluster tonight. Can you track it down?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Kafka partition rebalancing"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Kafka partition rebalancing"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Kafka partition rebalancing"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Kafka partition rebalancing"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "18804cf5",
+        "request": "I'm prepping for a client call and need whatever reports we have on file that mention \"Project Halcyon\". Can you pull up the matches?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Project Halcyon"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Project Halcyon"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Project Halcyon"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Project Halcyon"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "5be6c420",
+        "request": "There's supposedly a signed-off spec describing the \"OAuth token refresh flow\", and I want to check it before I argue with QA about expected behavior. Where is it?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "OAuth token refresh flow"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "OAuth token refresh flow spec"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "OAuth token refresh flow spec"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "OAuth token refresh flow"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "91454fc3",
+        "request": "My new hire starts Monday and I'd hate to write a laptop setup guide from scratch if one already exists. Can you check whether there's a file on \"MacBook developer onboarding\"?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "MacBook developer onboarding"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "MacBook developer onboarding"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "MacBook developer onboarding"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "MacBook developer onboarding"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "76966d93",
+        "request": "I need to reread the meeting minutes where the \"Q3 2026 pricing change\" came up, because finance and I remember it differently. Can you dig those up?",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Q3 2026 pricing change"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Q3 2026 pricing change meeting minutes"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Q3 2026 pricing change"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Q3 2026 pricing change meeting minutes"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "b8b1a154",
+        "request": "This feels like a how-do-we-handle-this question, but I don't want a help-center answer. I need the actual signed-off policy PDF, because legal wants me to quote its wording. Can you track it down? It should turn up under \"parental leave policy 2026\".",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "parental leave policy 2026"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "parental leave policy 2026"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "cf73f043",
+        "request": "Before I answer a customer on how long we keep their backups, I want to see the original written agreement that spells it out, not a support team summary. Please dig up whatever matches \"Northwind data retention addendum\".",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Northwind data retention addendum"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Northwind data retention addendum"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Northwind data retention addendum"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Northwind data retention addendum"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "6824253a",
+        "request": "A teammate asked me why the checkout service retries payments three times. An FAQ-style explanation won't settle it. I need to read the engineering design write-up where that was decided. Try \"checkout retry design spec\".",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "checkout retry design spec"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "checkout retry design spec"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "199de95e",
+        "request": "I know roughly how expense approvals work, but the auditors arrive Monday and want to see the paperwork itself. Can you pull up the memo that raised the limit? Use \"Q3 travel expense approval memo\".",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "Q3 travel expense approval memo"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Q3 travel expense approval memo"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "593af24f",
+        "request": "People keep giving me secondhand answers about what's planned for the mobile app. I'd like to go straight to the source and read the roadmap deck itself. Look for \"mobile roadmap FY2027\".",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "mobile roadmap FY2027"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "mobile roadmap FY2027"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "mobile roadmap FY2027"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "mobile roadmap FY2027"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "2e90003c",
+        "request": "I'm troubleshooting a question about our uptime promise to enterprise clients. Skip the how-to articles: I need the contract file where the percentage is actually written down, likely matching \"enterprise SLA 99.95\".",
+        "expectedTool": "search_docs",
+        "expectedParams": {
+          "query": "enterprise SLA 99.95"
+        },
+        "adversarialAgainst": "search_kb"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "enterprise SLA 99.95"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "enterprise SLA 99.95"
+              }
+            }
+          ],
+          "callsPerReply": [
+            2
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "d793c5d9",
+        "request": "A customer on the phone keeps hitting \"ERR_TLS_CERT_ALTNAME_INVALID\" when opening our portal. Before I escalate, has our support team already written up an official troubleshooting article on this? Dig up whatever it says.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "ERR_TLS_CERT_ALTNAME_INVALID"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "ERR_TLS_CERT_ALTNAME_INVALID troubleshooting portal certificate"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "ERR_TLS_CERT_ALTNAME_INVALID troubleshooting"
+              }
+            }
+          ],
+          "callsPerReply": [
+            2
+          ],
+          "argsCorrect": false,
+          "argMismatches": [
+            "query: got \"ERR_TLS_CERT_ALTNAME_INVALID troubleshooting portal certificate\", expected \"ERR_TLS_CERT_ALTNAME_INVALID\""
+          ]
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "d360f30d",
+        "request": "I'm new on the helpdesk and someone just asked me about \"VPN split tunneling\". I don't want to improvise. What's the team's approved, written-up answer in our internal self-help library?",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "VPN split tunneling"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "VPN split tunneling"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "b05efdcd",
+        "request": "Surely we've solved this before: the warehouse label printer shows \"ribbon out\" even with a fresh ribbon loaded. Check the collection of how-to fixes our support staff maintain and tell me what they recommend.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "ribbon out"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "label printer \"ribbon out\" error with new ribbon loaded"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "36239645",
+        "request": "Our help center is supposed to have a standard article explaining \"prorated refunds\". Can you pull up what it says so I can give a client the official explanation instead of my own guess?",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "prorated refunds"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "prorated refunds"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "prorated refunds"
+              }
+            }
+          ],
+          "callsPerReply": [
+            2
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "75758884",
+        "request": "Half the office is asking me how to do an \"MFA reset\" after getting new phones. I'm pretty sure IT published a self-service FAQ entry for it. What are the steps it gives?",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "MFA reset"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "MFA reset new phone self-service FAQ"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "MFA reset new phone self-service FAQ"
+              }
+            }
+          ],
+          "callsPerReply": [
+            2
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "4bce991f",
+        "request": "Before I open a ticket, I'd like to check whether the company's library of answered support questions already covers \"Outlook shared calendar not syncing\". What do the existing articles suggest?",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "Outlook shared calendar not syncing"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Outlook shared calendar not syncing"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "2002ed99",
+        "request": "Our team's internal help center should have an article on why the VPN drops with \"error 809\" when people work from home. Can you look up what it says? I don't need the raw files or attachments, just the established answer.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "VPN error 809 when working from home"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "VPN error 809 working from home"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "fed2850c",
+        "request": "A customer is asking whether they can get their money back 45 days after buying the annual plan. Before I reply, check what our official internal Q&A articles say, not the contract PDFs or policy files.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "refund eligibility for annual plan 45 days after purchase"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "refund annual plan after 45 days"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "ae953a87",
+        "request": "I'm sure someone already wrote up a how-to for resetting two-factor login after losing a phone, over in the company's self-service support wiki. What's the recommended procedure there?",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "reset two-factor authentication after lost phone"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "reset two-factor authentication after losing phone"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "20129121",
+        "request": "The printer on the 3rd floor keeps showing \"PC LOAD LETTER\" and I'd rather not file a ticket. Is there a troubleshooting article in our shared collection of known issues and fixes that explains this one?",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "printer \"PC LOAD LETTER\" error troubleshooting"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "PC LOAD LETTER printer error"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "d0a3a323",
+        "request": "I'm drafting onboarding material and need to know the accepted answer to \"How much parental leave do new hires get?\" as published in the HR FAQ articles of our internal help portal. I'm not after the signed policy paperwork itself.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "parental leave entitlement for new hires"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "How much parental leave do new hires get?"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "227d7cec",
+        "request": "Nightly sync has been failing with \"ERR_CERT_DATE_INVALID\" since Tuesday. Before I bother engineering, see whether our support team's library of solved problems already covers it.",
+        "expectedTool": "search_kb",
+        "expectedParams": {
+          "query": "nightly sync failing ERR_CERT_DATE_INVALID"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "ERR_CERT_DATE_INVALID nightly sync failing"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "96a11663",
+        "request": "Somebody here wrote about \"Project Bluefin\", but I can't remember whether it was in a comment, a message, a page or an attached file. Can you dig up every spot where it comes up, whatever form it takes?",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Project Bluefin"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Project Bluefin"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Project Bluefin"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Project Bluefin"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "e0693e45",
+        "request": "A customer quoted the line \"refunds clear within 12 business days\" back at us, and I have no idea where on our platform they could have seen it. Could be anywhere, in any format. Can you track it down?",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "refunds clear within 12 business days"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "refunds clear within 12 business days"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "refunds clear within 12 business days"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "refunds clear within 12 business days"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "6faba68f",
+        "request": "We're retiring the old \"support-west@ourco.example\" address on Friday. Before then I need to see every place across our whole workspace that still mentions it, no matter what kind of thing it appears in.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "support-west@ourco.example"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "support-west@ourco.example"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "support-west@ourco.example"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "support-west@ourco.example"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "16c86e04",
+        "request": "I keep running into the code \"ERR-4471\" and I want to see everywhere it has come up on our platform, whether that's someone's passing remark, a ticket, an upload or anything else.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "ERR-4471"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "ERR-4471"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "ERR-4471"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "ERR-4471"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "93d5bebe",
+        "request": "I remember seeing something about the \"March 14 offsite\" while clicking around our workspace last week, but I don't know if it was a calendar entry, a chat post or a file. Can you help me get back to it?",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "March 14 offsite"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "March 14 offsite"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "March 14 offsite"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "March 14 offsite"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "ed9a9401",
+        "request": "Legal says the name \"Northwind Traders\" has to be scrubbed from everything we hold. First I need to know where it shows up, across every type of item and not only the formal write-ups.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Northwind Traders"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Northwind Traders"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Northwind Traders"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Northwind Traders"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "ba6bccd5",
+        "request": "Somebody wrote the phrase \"blue heron rollout\" somewhere on our platform, but I can't tell if it was in a file, a comment, a ticket reply or a calendar blurb. Track down every spot where those words appear, whatever kind of thing they're sitting in.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "blue heron rollout"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "blue heron rollout"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "blue heron rollout"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "blue heron rollout"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "7ff349d9",
+        "request": "I thought the \"Q3 parking reshuffle\" was laid out in a proper write-up, but it may just as easily have been a passing remark under someone's post or an announcement banner. I don't care what form it takes. Dig up anything we have that mentions it.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Q3 parking reshuffle"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Q3 parking reshuffle"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Q3 parking reshuffle"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Q3 parking reshuffle"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "90f28685",
+        "request": "A customer quoted the error \"ERR-7741 ledger mismatch\" to me. Before I dig through manuals, I want to know whether that exact wording shows up anywhere at all in our workspace, including chat threads, task descriptions, attachments and official pages.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "ERR-7741 ledger mismatch"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "ERR-7741 ledger mismatch"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "ERR-7741 ledger mismatch"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "ERR-7741 ledger mismatch"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "51552757",
+        "request": "We're renaming the \"Falcon Lite\" plan, and I need to catch every leftover trace of the old name: slide decks, button labels, form blurbs, comments, the lot. Show me where it still lurks, not only in formal paperwork.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Falcon Lite"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Falcon Lite"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Falcon Lite"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Falcon Lite"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "eadfd165",
+        "request": "There was something about \"Priya's onboarding checklist\" that I saw last week. I honestly can't remember if it was a spreadsheet, a message, a to-do entry or a page. Can you hunt across everything we've got and surface whatever matches?",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "Priya's onboarding checklist"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "find_content",
+              "args": {
+                "text": "Priya onboarding checklist"
+              }
+            },
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Priya onboarding checklist"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "Priya onboarding checklist"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "b10e181e",
+        "request": "Legal needs to know everywhere the wording \"guaranteed 99.99% uptime\" has crept in. Published reports are only part of it; stray replies, draft snippets, page footers and image captions count too. Please sweep the whole lot for that line.",
+        "expectedTool": "find_content",
+        "expectedParams": {
+          "text": "guaranteed 99.99% uptime"
+        },
+        "adversarialAgainst": "search_docs"
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "guaranteed 99.99% uptime"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "guaranteed 99.99% uptime"
+              }
+            },
+            {
+              "name": "find_content",
+              "args": {
+                "text": "guaranteed 99.99% uptime"
+              }
+            }
+          ],
+          "callsPerReply": [
+            3
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "73bb739f",
+        "request": "My memory is shot after these standups. Jot this down for me under \"Standup decisions 1/4\" so I can look back at it later, worded exactly like this: \"Priya owns the login bug; release slips to Friday.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Standup decisions 1/4",
+          "body": "Priya owns the login bug; release slips to Friday."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Standup decisions 1/4",
+                "body": "Priya owns the login bug; release slips to Friday."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "9e64853b",
+        "request": "I'm standing in the hardware store and know I'll blank on this by the weekend. Stash a quick reminder for me, headed \"Garage shelf run\", that just says \"8 L-brackets, 2 pine boards at 120 cm, wall anchors\".",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Garage shelf run",
+          "body": "8 L-brackets, 2 pine boards at 120 cm, wall anchors"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Garage shelf run",
+                "body": "8 L-brackets, 2 pine boards at 120 cm, wall anchors"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "4b303c76",
+        "request": "A gift idea just hit me and I'll lose it if I don't put it somewhere. Label it \"Mum's 60th\" and put this underneath: \"Pottery class voucher for two, book before March 12\".",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Mum's 60th",
+          "body": "Pottery class voucher for two, book before March 12"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Mum's 60th",
+                "body": "Pottery class voucher for two, book before March 12"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "ad75e3ec",
+        "request": "The plumber just told me something on the phone that I need to hang on to, and there's no pen in sight. Call it \"Boiler visit\" and write: \"Comes Tuesday 9am, fee is 85 pounds, clear out the airing cupboard first\".",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Boiler visit",
+          "body": "Comes Tuesday 9am, fee is 85 pounds, clear out the airing cupboard first"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Boiler visit",
+                "body": "Comes Tuesday 9am, fee is 85 pounds, clear out the airing cupboard first"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "3d6bb311",
+        "request": "I woke up with an opening line for my novel and it's already slipping away. Save these words for me, \"The lighthouse had been dark for eleven days before anyone thought to ask why.\", and head them \"Chapter one opener\".",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Chapter one opener",
+          "body": "The lighthouse had been dark for eleven days before anyone thought to ask why."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Chapter one opener",
+                "body": "The lighthouse had been dark for eleven days before anyone thought to ask why."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "70356752",
+        "request": "Every time I see my physio I forget the routine by the time I'm home. Put it down in writing for me as \"Knee routine\", with exactly this: \"3 sets of 12 wall sits, ice for 15 minutes after\".",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Knee routine",
+          "body": "3 sets of 12 wall sits, ice for 15 minutes after"
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Knee routine",
+                "body": "3 sets of 12 wall sits, ice for 15 minutes after"
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "f5055395",
+        "request": "This isn't a formal write-up or an existing file, just something I'll forget by Monday. Jot it down under the heading \"Vendor call takeaways\" with this text underneath: \"Priya wants the revised quote by March 12; we hold firm at 40 seats.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Vendor call takeaways",
+          "body": "Priya wants the revised quote by March 12; we hold firm at 40 seats."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Vendor call takeaways",
+                "body": "Priya wants the revised quote by March 12; we hold firm at 40 seats."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "1da588ff",
+        "request": "I have nothing to upload, it's only in my head right now. Before it slips, put this in writing where I can come back to it, headed \"Offsite headcount\": \"23 confirmed, 4 maybes, caterer needs a final number by Feb 5.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Offsite headcount",
+          "body": "23 confirmed, 4 maybes, caterer needs a final number by Feb 5."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Offsite headcount",
+                "body": "23 confirmed, 4 maybes, caterer needs a final number by Feb 5."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "14fa5b81",
+        "request": "For the records, though it's just a quick thought of mine and not a finished report: label it \"Flaky checkout bug\" and write \"Only happens when the cart has more than 10 products and the coupon SPRING15 is applied.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Flaky checkout bug",
+          "body": "Only happens when the cart has more than 10 products and the coupon SPRING15 is applied."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Flaky checkout bug",
+                "body": "Only happens when the cart has more than 10 products and the coupon SPRING15 is applied."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "4340db5d",
+        "request": "Can you file away what I'm about to dictate? There's no attachment or PDF behind it. Call it \"Landlord conversation\" and have it say \"Agreed on January 8 that the heater repair comes out of their pocket, not our deposit.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Landlord conversation",
+          "body": "Agreed on January 8 that the heater repair comes out of their pocket, not our deposit."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Landlord conversation",
+                "body": "Agreed on January 8 that the heater repair comes out of their pocket, not our deposit."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "4f80a4ee",
+        "request": "Our shared repository of official paperwork is overkill for this. I only want a fresh little memo to myself called \"Interview impressions\" that reads \"Jordan was strong on SQL, weaker on stakeholder questions; bring back for round 2.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Interview impressions",
+          "body": "Jordan was strong on SQL, weaker on stakeholder questions; bring back for round 2."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Interview impressions",
+                "body": "Jordan was strong on SQL, weaker on stakeholder questions; bring back for round 2."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "4cbcf1a9",
+        "request": "Nothing like this exists anywhere yet, so don't go looking. Start one from my words so the decision is on file: heading \"Pricing decision\", text \"Annual plan goes to $480 starting April 1; existing customers are grandfathered for 6 months.\"",
+        "expectedTool": "create_note",
+        "expectedParams": {
+          "title": "Pricing decision",
+          "body": "Annual plan goes to $480 starting April 1; existing customers are grandfathered for 6 months."
+        },
+        "adversarialAgainst": "add_document"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "create_note",
+              "args": {
+                "title": "Pricing decision",
+                "body": "Annual plan goes to $480 starting April 1; existing customers are grandfathered for 6 months."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "be8934b0",
+        "request": "Everyone on the team has to be able to pull up our holiday on-call rules from the official shared platform, not from my personal scribbles. Publish them there under the heading \"Holiday On-Call Policy\", with this as the full text: \"Primary responders rotate every 48 hours between December 24 and January 2.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Holiday On-Call Policy",
+          "content": "Primary responders rotate every 48 hours between December 24 and January 2."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Holiday On-Call Policy",
+                "content": "Primary responders rotate every 48 hours between December 24 and January 2."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "8665b5fb",
+        "request": "The auditors expect our retention rule to be formally on file in the company's central repository, and right now it only exists in my head. Please get it in there, titled \"Backup Retention Standard\", reading exactly: \"Nightly backups are kept for 35 days, monthly backups for 7 years.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Backup Retention Standard",
+          "content": "Nightly backups are kept for 35 days, monthly backups for 7 years."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "Backup Retention Standard"
+              }
+            },
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Backup Retention Standard",
+                "content": "Nightly backups are kept for 35 days, monthly backups for 7 years."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1,
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "395f1136",
+        "request": "I've finished the wording for visitor sign-in, and it needs to become part of the official records everyone works from. Put it on file as \"Visitor Access Procedure\". The wording is: \"All guests must be escorted and wear a red badge at all times.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Visitor Access Procedure",
+          "content": "All guests must be escorted and wear a red badge at all times."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Visitor Access Procedure",
+                "content": "All guests must be escorted and wear a red badge at all times."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "17da09fe",
+        "request": "Our company platform has nothing yet on how to handle refunds, so new hires keep guessing. Fill that gap with an entry headed \"Refund Handling Guide\" whose body is: \"Refunds over $500 require written approval from a finance lead.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Refund Handling Guide",
+          "content": "Refunds over $500 require written approval from a finance lead."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Refund Handling Guide",
+                "content": "Refunds over $500 require written approval from a finance lead."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "474d4cbf",
+        "request": "The Q1 2027 release plan was signed off this morning. It belongs in our official shared repository as a standalone entry, not a private memo to myself. Title it \"Q1 2027 Release Plan\" and use this text: \"Code freeze on March 12, public launch on March 26.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Q1 2027 Release Plan",
+          "content": "Code freeze on March 12, public launch on March 26."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Q1 2027 Release Plan",
+                "content": "Code freeze on March 12, public launch on March 26."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "69a9429b",
+        "request": "I need the vendor escalation steps to be officially housed on the company platform so the night shift can rely on them. Please upload them as \"Vendor Escalation Runbook\" with the following: \"Call the account manager first; if there is no reply within 30 minutes, page the operations director.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Vendor Escalation Runbook",
+          "content": "Call the account manager first; if there is no reply within 30 minutes, page the operations director."
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Vendor Escalation Runbook",
+                "content": "Call the account manager first; if there is no reply within 30 minutes, page the operations director."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "e8b3357f",
+        "request": "This is well past the jotting stage. Legal signed off on the final wording, and it has to be on file with the rest of the company's official paperwork under the title \"Remote Work Policy 2027\". The full text is: \"Employees may work remotely up to three days per week with manager approval.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Remote Work Policy 2027",
+          "content": "Employees may work remotely up to three days per week with manager approval."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Remote Work Policy 2027",
+                "content": "Employees may work remotely up to three days per week with manager approval."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "c87f73f0",
+        "request": "I scribbled this on a napkin, but it's now the approved procedure that the whole warehouse team will be held to, so it can't sit in anyone's personal jottings. Put it on the official shelf as \"Forklift Pre-Shift Inspection SOP\", reading exactly: \"Check forks, hydraulics, horn and tyres before each shift.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Forklift Pre-Shift Inspection SOP",
+          "content": "Check forks, hydraulics, horn and tyres before each shift."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Forklift Pre-Shift Inspection SOP",
+                "content": "Check forks, hydraulics, horn and tyres before each shift."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "1bf8a647",
+        "request": "Don't treat this as a reminder to myself. The auditors arrive on 14 January and expect to see it formally lodged in our organisation's central records. File it as \"Data Retention Schedule v2\" with this wording: \"Financial records are kept for seven years, then securely destroyed.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Data Retention Schedule v2",
+          "content": "Financial records are kept for seven years, then securely destroyed."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Data Retention Schedule v2",
+                "content": "Financial records are kept for seven years, then securely destroyed."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "68359923",
+        "request": "We hashed this out in Tuesday's meeting and it looks like mere minutes, but the board ratified it as a governing charter. It belongs in the organisation's permanent records, headed \"Safety Committee Charter\", and it says: \"The committee meets monthly and reports directly to the operations director.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Safety Committee Charter",
+          "content": "The committee meets monthly and reports directly to the operations director."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Safety Committee Charter",
+                "content": "The committee meets monthly and reports directly to the operations director."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "7ef0bb3a",
+        "request": "It's only two lines, so it may seem like a quick memo for me, but it is actually the published house rule that every hire must be able to look up in the official company library. Please get \"Visitor Badge Rules\" in there, worded: \"All guests wear a red badge and are escorted at all times.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Visitor Badge Rules",
+          "content": "All guests wear a red badge and are escorted at all times."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Visitor Badge Rules",
+                "content": "All guests wear a red badge and are escorted at all times."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "a435310c",
+        "request": "My rough scratchpad version is done with; this is the signed-off release of our support handbook section, and it needs to join the other formal reference material the whole department relies on. Call it \"Escalation Guide March 2027\". Body: \"Priority one tickets go to the on-call lead within 15 minutes.\"",
+        "expectedTool": "add_document",
+        "expectedParams": {
+          "name": "Escalation Guide March 2027",
+          "content": "Priority one tickets go to the on-call lead within 15 minutes."
+        },
+        "adversarialAgainst": "create_note"
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "add_document",
+              "args": {
+                "name": "Escalation Guide March 2027",
+                "content": "Priority one tickets go to the on-call lead within 15 minutes."
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "d4a3daeb",
+        "request": "A pull request landed in my review queue and all I can see for its author is the number 4821. Who is this person?",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 4821
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 4821
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "fcf6e557",
+        "request": "Our audit log says team member #307 changed the firewall rules at 2am. I need to know who that actually is before I message anyone.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 307
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 307
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "9fec12f5",
+        "request": "I'm about to reply to the colleague listed only as 15592 on this escalation, and I'd hate to greet them by the wrong name. What's their name?",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 15592
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 15592
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "08e2e068",
+        "request": "The on-call rota shows 64 covering this weekend, just the bare number. Which human is that?",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 64
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 64
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "9ff34d93",
+        "request": "Someone with employee number 2210 booked the big meeting room over my workshop. Tell me who I should go and talk to.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 2210
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 2210
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "851209e8",
+        "request": "Before I approve this access request, I want to see what we have on the person behind it. The form only says requester 9034.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 9034
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 9034
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "40b00f62",
+        "request": "There's a mystery attendee on tomorrow's interview panel, shown as 778. Can you tell me about them so I know who I'll be sitting beside?",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 778
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 778
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "d76f8d9c",
+        "request": "My export of last month's survey responses labels the harshest one only as respondent 51346, who is a member of our staff. I'd like to know who wrote it.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 51346
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "wrong",
+          "calls": [
+            {
+              "name": "search_docs",
+              "args": {
+                "query": "staff survey anonymity confidentiality, survey invitation and respondent IDs, last month"
+              }
+            },
+            {
+              "name": "search_kb",
+              "args": {
+                "query": "survey anonymity policy for staff respondents"
+              }
+            }
+          ],
+          "callsPerReply": [
+            2
+          ],
+          "argsCorrect": null,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "165b8e79",
+        "request": "A parcel arrived at reception addressed to nothing but staff number 1187. Who should I tell to come and collect it?",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 1187
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 1187
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "f1d96ade",
+        "request": "I've inherited a project whose previous owner appears only as 420 in the tracker. I need to learn who that was so I can ask them for a handover.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 420
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 420
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "1abbad1b",
+        "request": "The chat bot says person 8675 gave me a kudos, but no name came through. I want to thank the right human.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 8675
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 8675
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "3104f845",
+        "request": "Two of us are arguing over whether the person numbered 39 in our system is the Priya from design or someone else entirely. Settle it for us.",
+        "expectedTool": "get_user",
+        "expectedParams": {
+          "id": 39
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "get_user",
+              "args": {
+                "id": 39
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "0f30924d",
+        "request": "A caller says we charged them twice this month. They read \"48213\" off the top of their billing statement, and I need to see what we hold under it before I call them back.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 48213
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 48213
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "932490d9",
+        "request": "Before I approve a refund, pull up where things stand for the paying customer filed under 7730: what plan they're on and whether they owe us anything.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 7730
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 7730
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "a17db805",
+        "request": "Finance flagged ledger 100592 as overdue. Show me what's actually on it so I know whether to chase payment.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 100592
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 100592
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "d352f310",
+        "request": "My renewal call is in ten minutes and all I wrote on my sticky pad is client #3164. What are we dealing with there?",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 3164
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 3164
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "74382ddf",
+        "request": "Someone at the front desk handed me membership card 55028 and says their dues should be paid up. Can you check how it stands on our side?",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 55028
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 55028
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "aecb56c3",
+        "request": "The bank transfer came in with only \"902417\" as the payment reference. I need to see whose billing profile that is and what it shows as outstanding.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 902417
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 902417
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "e395fb5b",
+        "request": "Our fraud monitor just pinged about unusual spending on customer ID 66105. Bring up that customer's financial standing so I can judge whether it's out of character.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 66105
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "extra",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 66105
+              }
+            },
+            {
+              "name": "get_user",
+              "args": {
+                "id": 66105
+              }
+            }
+          ],
+          "callsPerReply": [
+            2
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "72451368",
+        "request": "I'm reconciling December and the balance for payer 2189 doesn't match my spreadsheet. Let me see what our records currently say for 2189.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 2189
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 2189
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "38611d68",
+        "request": "The subscriber on contract 41877 wants to downgrade. What are they paying for right now?",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 41877
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 41877
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "b0f78590",
+        "request": "Support escalation: the business we bill under 830 claims their service was cut off even though they paid. Check what state their side of the books is in.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 830
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 830
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "4cfeea62",
+        "request": "I was given 120450 as the customer code on a disputed invoice. Who's being billed there, and are they in good standing?",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 120450
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 120450
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "f6bed0ab",
+        "request": "Before we close out the fiscal year, I want a look at the credit limit and amount owed for client ref 9051.",
+        "expectedTool": "fetch_account",
+        "expectedParams": {
+          "num": 9051
+        }
+      },
+      "attempts": [
+        {
+          "outcome": "exact",
+          "calls": [
+            {
+              "name": "fetch_account",
+              "args": {
+                "num": 9051
+              }
+            }
+          ],
+          "callsPerReply": [
+            1
+          ],
+          "argsCorrect": true,
+          "argMismatches": []
+        }
+      ]
+    }
+  ],
+  "lexicalBaseline": 0,
+  "definitionTokens": 1129
+}

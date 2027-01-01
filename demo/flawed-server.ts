@@ -3,8 +3,8 @@
  * ambiguous parameter names. Exists so `npm run demo` shows confusion
  * pairs in seconds without pointing toolscore at anyone's real server.
  */
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
 const server = new McpServer({ name: "flawed-demo", version: "0.1.0" });
@@ -12,50 +12,43 @@ const server = new McpServer({ name: "flawed-demo", version: "0.1.0" });
 const ok = (text: string) => ({ content: [{ type: "text" as const, text }] });
 
 // Flaw 1: three search tools whose descriptions barely differ.
-server.tool(
+server.registerTool(
   "search_docs",
-  "Search for documents and information",
-  { query: z.string().describe("what to search") },
+  { description: "Search for documents and information", inputSchema: z.object({ query: z.string().describe("what to search") }) },
   async ({ query }) => ok(`docs results for ${query}`)
 );
-server.tool(
+server.registerTool(
   "search_kb",
-  "Search the knowledge base for information",
-  { query: z.string().describe("search query") },
+  { description: "Search the knowledge base for information", inputSchema: z.object({ query: z.string().describe("search query") }) },
   async ({ query }) => ok(`kb results for ${query}`)
 );
-server.tool(
+server.registerTool(
   "find_content",
-  "Find content and information in the system",
-  { text: z.string().describe("text") },
+  { description: "Find content and information in the system", inputSchema: z.object({ text: z.string().describe("text") }) },
   async ({ text }) => ok(`content matching ${text}`)
 );
 
 // Flaw 2: create vs add, same verb space, vague nouns.
-server.tool(
+server.registerTool(
   "create_note",
-  "Create a new item",
-  { title: z.string().describe("title"), body: z.string().describe("body") },
+  { description: "Create a new item", inputSchema: z.object({ title: z.string().describe("title"), body: z.string().describe("body") }) },
   async ({ title }) => ok(`note ${title} created`)
 );
-server.tool(
+server.registerTool(
   "add_document",
-  "Add a new item to the system",
-  { name: z.string().describe("name"), content: z.string().describe("content") },
+  { description: "Add a new item to the system", inputSchema: z.object({ name: z.string().describe("name"), content: z.string().describe("content") }) },
   async ({ name }) => ok(`document ${name} added`)
 );
 
 // Flaw 3: user vs account, and a numeric param with a meaningless name.
-server.tool(
+server.registerTool(
   "get_user",
-  "Get information",
-  { id: z.number().describe("id") },
+  { description: "Get information", inputSchema: z.object({ id: z.number().describe("id") }) },
   async ({ id }) => ok(`user ${id}`)
 );
-server.tool(
+server.registerTool(
   "fetch_account",
-  "Fetch details",
-  { num: z.number().describe("number") },
+  { description: "Fetch details", inputSchema: z.object({ num: z.number().describe("number") }) },
   async ({ num }) => ok(`account ${num}`)
 );
 
