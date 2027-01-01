@@ -5,6 +5,7 @@
 ```bash
 npm install
 npm run build
+npm test
 npm run demo
 ```
 
@@ -17,7 +18,7 @@ See the "Project structure" section of the [README](README.md) for what each fil
 ## Making a change
 
 1. Fork the repository and create a branch from `main`.
-2. Run `npm run build` and `npm run demo` before opening a pull request; both must pass.
+2. Run `npm run typecheck`, `npm run build`, `npm test` and `npm run demo` before opening a pull request; all must pass.
 3. Keep pull requests focused. A bug fix should not carry an unrelated refactor.
 4. Describe the change and the reasoning behind it in the pull request description.
 
