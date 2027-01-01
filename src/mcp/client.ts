@@ -13,7 +13,7 @@ export interface McpConnection {
  * its process is stopped before the error is thrown.
  */
 export async function connectStdio(commandLine: string, timeoutMs = 60_000): Promise<McpConnection> {
-  const parts = commandLine.match(/(?:[^\s"]+|"[^"]*")+/g)?.map((p) => p.replace(/^"|"$/g, ""));
+  const parts = commandLine.match(/(?:[^\s"]+|"[^"]*")+/g)?.map((p) => p.replace(/"/g, ""));
   if (!parts || parts.length === 0) {
     throw new Error(`Cannot parse server command: ${commandLine}`);
   }

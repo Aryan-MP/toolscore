@@ -44,3 +44,11 @@ test("all pages of the tool list are read", async () => {
   await conn.close();
   assert.deepEqual(conn.tools.map((tool) => tool.name), ["first_tool", "second_tool"]);
 });
+
+test("double quotes inside an argument are removed, as a shell would", async () => {
+  // An unknown mode would make the fixture list one tool.
+  const command = fixtureServer("no-tools").replace(/no-tools$/, 'no-"tools"');
+  const conn = await connectStdio(command);
+  await conn.close();
+  assert.deepEqual(conn.tools, []);
+});
