@@ -62,3 +62,30 @@ test("a missing claude CLI fails at once with a hint", async (t) => {
   process.env.PATH = "/nonexistent";
   await assert.rejects(provider.complete("x"), /Could not run the claude CLI .*installed and logged in/);
 });
+
+test('the text "null" as a tool name means no call', async (t) => {
+  assert.equal(await printing(t, '{"tool": "null", "arguments": {}}').selectTool("r", tools), null);
+  assert.deepEqual(await printing(t, '[{"index": 0, "tool": "null"}]').selectToolBatch(["p"], tools), [null]);
+});
+
+test("batch reply: a null item does not drop the items after it", async (t) => {
+  const reply = '[null, {"index": 1, "tool": "b"}]';
+  assert.deepEqual(await printing(t, reply).selectToolBatch(["p", "q"], tools), [
+    null,
+    { toolName: "b", arguments: {} },
+  ]);
+});
+
+test("a CLI that exits without reading a large prompt does not crash toolscore", async (t) => {
+  const provider = stubbed(t, 'process.stdout.write("done"); process.exit(0);');
+  assert.equal(await provider.complete("x".repeat(5_000_000)), "done");
+});
+
+test("a character split across two output chunks is decoded correctly", async (t) => {
+  const provider = stubbed(
+    t,
+    `process.stdin.resume(); const b = Buffer.from("caf\u00e9");
+    process.stdout.write(b.subarray(0, 4)); setTimeout(() => process.stdout.write(b.subarray(4)), 100);`
+  );
+  assert.equal(await provider.complete("x"), "caf\u00e9");
+});
