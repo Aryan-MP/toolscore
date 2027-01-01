@@ -74,7 +74,7 @@ async function getTaskSet(
 ): Promise<TaskSet> {
   const hash = toolsetHash(tools);
   const generator = provider.name === "mock" ? "template" : `${provider.name}/${provider.model}`;
-  const cached = opts.regenerate ? null : loadTaskSet(hash, generator);
+  const cached = opts.regenerate ? null : loadTaskSet(hash, generator, opts.tasksPerTool);
 
   const step = ui.step("Preparing tasks…");
   if (cached) {
@@ -100,7 +100,7 @@ async function getTaskSet(
       return taskSet;
     }
   }
-  saveTaskSet(taskSet);
+  saveTaskSet(taskSet, opts.tasksPerTool);
   step.done(`${taskSet.tasks.length} tasks ready`);
   return taskSet;
 }
