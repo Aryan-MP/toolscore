@@ -27,11 +27,12 @@ export function scoreResults(
   const selected = graded.filter((r) => r.selectionCorrect);
   const selectionAccuracy = graded.length === 0 ? 0 : selected.length / graded.length;
   // Parameter accuracy is conditional on correct selection: it isolates
-  // "can the model fill the schema" from "can it find the tool".
+  // "can the model fill the schema" from "can it find the tool". With no correct
+  // selection there is nothing to measure, so it earns no points.
   const paramEligible = selected.filter((r) => Object.keys(r.task.expectedParams).length > 0);
   const parameterAccuracy =
     paramEligible.length === 0
-      ? 1
+      ? selected.length === 0 ? 0 : 1
       : paramEligible.filter((r) => r.paramsCorrect).length / paramEligible.length;
 
   const confusion = new Map<string, ConfusionPair>();

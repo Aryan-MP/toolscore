@@ -48,10 +48,11 @@ test("correct picks of tools without parameters can still score 100", () => {
   assert.equal(scan.score, 100);
 });
 
-test("an empty result list scores 0 selection and F", () => {
+test("an empty result list scores 0 and F", () => {
   const scan = scoreResults([], meta);
   assert.equal(scan.taskCount, 0);
   assert.equal(scan.selectionAccuracy, 0);
+  assert.equal(scan.score, 0);
   assert.equal(scan.grade, "F");
 });
 
@@ -76,4 +77,12 @@ test("confusion pairs are counted, directed and sorted; no-calls are separate", 
     { expected: "b", actual: "a", count: 1 },
   ]);
   assert.equal(scan.noCallCount, 1);
+});
+
+test("zero correct selections earn no parameter points", () => {
+  const scan = scoreResults([makeResult("a", "b", { params }), makeResult("b", null, { params })], meta);
+  assert.equal(scan.parameterAccuracy, 0);
+  assert.equal(scan.score, 0);
+  const onlyErrors = scoreResults([makeResult("a", null, { providerError: "down" })], meta);
+  assert.equal(onlyErrors.score, 0);
 });
