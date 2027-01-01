@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from "commander";
+import { Command, CommanderError } from "commander";
 import pc from "picocolors";
 import * as clack from "@clack/prompts";
 import { connectStdio } from "./mcp/client.js";
@@ -23,7 +23,8 @@ program
   .name("toolscore")
   .description("See how real models actually use your MCP tools.")
   .version("0.1.0")
-  .addHelpText("beforeAll", banner);
+  .addHelpText("beforeAll", banner)
+  .exitOverride();
 
 interface ScanOpts {
   stdio?: string;
@@ -38,7 +39,7 @@ interface ResolvedOpts {
   stdio: string;
   provider: string;
   model?: string;
-  tasksPerTool: string;
+  tasksPerTool: number;
   regenerate?: boolean;
   json?: boolean;
 }
@@ -51,11 +52,15 @@ function resolveOpts(opts: ScanOpts): ResolvedOpts {
       "No MCP server command given. Pass --stdio \"...\", or run `toolscore init` to save a default."
     );
   }
+  const tasksPerTool = String(opts.tasksPerTool ?? config.tasksPerTool ?? "4").trim();
+  if (!/^[1-9]\d*$/.test(tasksPerTool)) {
+    throw new Error(`tasks-per-tool must be a whole number above 0, got "${tasksPerTool}".`);
+  }
   return {
     stdio,
     provider: opts.provider ?? config.provider ?? "anthropic",
     model: opts.model ?? config.model,
-    tasksPerTool: opts.tasksPerTool ?? config.tasksPerTool ?? "4",
+    tasksPerTool: Number(tasksPerTool),
     regenerate: opts.regenerate,
     json: opts.json,
   };
@@ -77,7 +82,7 @@ async function getTaskSet(
     return cached;
   }
 
-  const perTool = parseInt(opts.tasksPerTool, 10);
+  const perTool = opts.tasksPerTool;
   let taskSet: TaskSet;
   if (provider.name === "mock") {
     step.update(`Generating ${perTool} template tasks per tool…`);
@@ -275,6 +280,8 @@ sharedOptions(
 });
 
 program.parseAsync().catch((err) => {
+  // Commander has already printed its message. It exits 1 on usage errors, but 1 means grade F here.
+  if (err instanceof CommanderError) process.exit(err.exitCode === 0 ? 0 : 2);
   console.error(pc.red(`\n  error: ${err instanceof Error ? err.message : String(err)}\n`));
   process.exit(2);
 });

@@ -62,3 +62,27 @@ test("a server that exits once its tools are listed does not stop the scan", asy
   assert.equal(result.code, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).grade, "A");
 });
+
+test("usage errors exit 2, because 1 means grade F; help and version exit 0", async (t) => {
+  const cwd = tempDir(t);
+  for (const args of [["scan", "--bogus"], ["nope"], ["scan", "--stdio"]]) {
+    const result = await runCli(args, cwd);
+    assert.equal(result.code, 2, args.join(" "));
+    assert.match(result.stderr, /error: /);
+  }
+  assert.equal((await runCli(["--help"], cwd)).code, 0);
+  const version = await runCli(["--version"], cwd);
+  assert.equal(version.code, 0);
+  assert.equal(version.stdout.trim(), "0.1.0");
+});
+
+test("--tasks-per-tool must be a whole number above 0", async (t) => {
+  const cwd = tempDir(t);
+  for (const value of ["abc", "0", "-1", "2.5", "4x"]) {
+    const args = ["scan", "--json", "--provider", "mock", "--stdio", fixtureServer("ok"), `--tasks-per-tool=${value}`];
+    const result = await runCli(args, cwd);
+    assert.equal(result.code, 2, value);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /tasks-per-tool must be a whole number above 0/);
+  }
+});
