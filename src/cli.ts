@@ -9,7 +9,7 @@ import { MockProvider } from "./providers/mock.js";
 import { buildTaskSet, generateTemplate, generateWithLlm, toolsetHash } from "./taskgen/generate.js";
 import { loadTaskSet, saveTaskSet } from "./taskgen/store.js";
 import { runTasks } from "./runner.js";
-import { scoreResults } from "./scoring.js";
+import { isUnreliable, scoreResults } from "./scoring.js";
 import { printFixReport, printReport } from "./report.js";
 import { applyRewrites, problemTools, proposeRewrites } from "./fix.js";
 import { loadConfig, saveConfig } from "./config.js";
@@ -214,8 +214,7 @@ sharedOptions(
       ui.outro(`Grade: ${pc.bold(scan.grade)} (${scan.score}/100)`);
       printReport(scan);
     }
-    const unreliable = scan.errorCount / Math.max(scan.taskCount, 1) >= 0.15;
-    process.exitCode = unreliable ? 2 : scan.grade === "F" ? 1 : 0;
+    process.exitCode = isUnreliable(scan) ? 2 : scan.grade === "F" ? 1 : 0;
   } finally {
     await conn.close();
   }
@@ -245,6 +244,12 @@ sharedOptions(
 
     const taskSet = await getTaskSet(conn.tools, provider, opts, ui);
     const before = await runAndScore(taskSet, conn.tools, provider, opts, ui);
+    if (isUnreliable(before)) {
+      const reason = before.results.find((r) => r.providerError)?.providerError;
+      throw new Error(
+        `${before.errorCount}/${before.taskCount} tasks failed with a provider error, so there is no baseline to improve on. First error: ${reason}`
+      );
+    }
     ui.note(`${before.grade} (${before.score}/100)`, "Baseline");
 
     if (problemTools(before).length === 0) {
@@ -266,6 +271,10 @@ sharedOptions(
     const after = await runAndScore(taskSet, patched, provider, opts, ui);
     ui.note(`${after.grade} (${after.score}/100)`, "Verified with rewritten descriptions");
 
+    if (isUnreliable(after)) {
+      ui.warn(`${after.errorCount}/${after.taskCount} tasks failed with a provider error. Do not trust this comparison.`);
+    }
+
     if (opts.json) {
       console.log(JSON.stringify({ before, after, rewrites }, null, 2));
     } else {
@@ -273,7 +282,7 @@ sharedOptions(
       ui.outro(delta >= 0 ? pc.green(`Improved by ${delta} point(s)`) : pc.red(`Regressed by ${-delta} point(s)`));
       printFixReport(before, after, rewrites);
     }
-    process.exitCode = after.score >= before.score ? 0 : 1;
+    process.exitCode = isUnreliable(after) ? 2 : after.score >= before.score ? 0 : 1;
   } finally {
     await conn.close();
   }

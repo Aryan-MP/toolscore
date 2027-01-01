@@ -71,3 +71,8 @@ export function scoreResults(
     results,
   };
 }
+
+/** True when so many tasks hit a provider error that the grade says little about the tools. */
+export function isUnreliable(scan: ScanResult): boolean {
+  return scan.errorCount / Math.max(scan.taskCount, 1) >= 0.15;
+}

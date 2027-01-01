@@ -1,5 +1,6 @@
 import pc from "picocolors";
 import type { Rewrite } from "./fix.js";
+import { isUnreliable } from "./scoring.js";
 import type { ScanResult } from "./types.js";
 
 function pct(n: number): string {
@@ -17,10 +18,9 @@ export function printReport(result: ScanResult): void {
 
   if (result.errorCount > 0) {
     console.log();
-    const ratio = result.errorCount / Math.max(result.taskCount, 1);
     const msg = `⚠ ${result.errorCount}/${result.taskCount} task(s) failed with a provider error (timeout/rate limit), not a model mistake. Excluded from the grade above.`;
     line(pc.yellow(msg));
-    if (ratio >= 0.15) {
+    if (isUnreliable(result)) {
       line(pc.yellow("  That's a large enough share that this scan should be treated as unreliable. Re-run once the provider is healthy."));
     }
   }

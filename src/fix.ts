@@ -10,6 +10,7 @@ export interface Rewrite {
 /**
  * Tools worth rewriting: every tool on either side of a confusion pair, plus
  * tools whose tasks failed selection some other way (wrong pick, no call).
+ * Provider errors say nothing about a tool, so they are left out.
  */
 export function problemTools(scan: ScanResult): string[] {
   const names = new Set<string>();
@@ -18,7 +19,7 @@ export function problemTools(scan: ScanResult): string[] {
     names.add(p.actual);
   }
   for (const r of scan.results) {
-    if (!r.selectionCorrect) names.add(r.task.expectedTool);
+    if (!r.selectionCorrect && !r.providerError) names.add(r.task.expectedTool);
   }
   return [...names];
 }
@@ -68,16 +69,19 @@ export async function proposeRewrites(
     evidenceLines.push(`- expected ${p.expected}, model called ${p.actual} (×${p.count})`);
   }
   for (const r of scan.results) {
-    if (r.selectionCorrect) continue;
+    if (r.selectionCorrect || r.providerError) continue;
     evidenceLines.push(
       `- request "${r.task.request.slice(0, 140)}" → expected ${r.task.expectedTool}, got ${r.calledTool ?? "no call"}`
     );
   }
 
   const raw = await provider.complete(REWRITE_PROMPT(targets, tools, evidenceLines.join("\n")));
-  const match = raw.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error("Rewrite proposal was not valid JSON.");
-  const parsed = JSON.parse(match[0]) as Record<string, unknown>;
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? "");
+  } catch {
+    throw new Error("Rewrite proposal was not valid JSON.");
+  }
 
   const rewrites: Rewrite[] = [];
   for (const target of targets) {
