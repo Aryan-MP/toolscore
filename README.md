@@ -53,8 +53,10 @@ All of this was measured on 1 January 2027 through Claude Code, with one attempt
 You need Node 22.12 or later.
 
 ```bash
-npm install -g @aryan_mangod/toolscore
+curl -fsSL https://raw.githubusercontent.com/Aryan-MP/toolscore/main/install.sh | bash
 ```
+
+That installs the 1.0 binary for Linux or macOS and checks it. For Windows, take it from the [release](https://github.com/Aryan-MP/toolscore/releases/latest). The npm package, `@aryan_mangod/toolscore`, is still 0.1.0 and works differently.
 
 Your own server, with a real model:
 
@@ -76,7 +78,7 @@ git clone https://github.com/Aryan-MP/toolscore && cd toolscore
 npm ci && npm run demo
 ```
 
-No Node? There are [binaries](https://github.com/Aryan-MP/toolscore/releases/latest) for Linux, macOS and Windows, and [`install.sh`](install.sh) picks the right one for Linux and macOS and checks it. Version 1.0 works differently from 0.1, so don't compare their results.
+Version 1.0 works differently from 0.1, so don't compare their results.
 
 <details>
 <summary>What a scan prints (Haiku 5.5 on the demo server)</summary>

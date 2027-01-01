@@ -49,9 +49,8 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - run: npm run build
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # No token: npm trusts this workflow (trusted publishing, over OIDC).
+      - run: npm publish --access public
 
   release:
     needs: build
