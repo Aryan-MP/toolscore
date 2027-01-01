@@ -15,6 +15,7 @@ if (mode === "crash") {
 // The timer is only a safety net so that a failing test cannot leak a process for long.
 if (mode === "hang" || mode === "list-error") {
   process.on("SIGTERM", () => {});
+  process.stdin.on("error", () => {}); // a client that vanishes can reset the pipe
   setTimeout(() => process.exit(0), 30_000);
 }
 
