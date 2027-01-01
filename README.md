@@ -18,9 +18,9 @@ Static linters check that your tool descriptions *exist*. toolscore checks that 
 
 ## Why
 
-Agent toolsets fail silently. Research on production agents shows tool-selection accuracy collapses as toolsets grow (down to roughly 13% on large tool menus), and a wrong parameter cascades into a wrong final answer most of the time. Audits of the MCP ecosystem grade the overwhelming majority of published tools **F**, mostly for descriptions a model cannot disambiguate.
+Agent toolsets fail silently. Two tools with similar descriptions look fine to the person who wrote them, and the model picks the wrong one. A wrong tool or a wrong parameter then turns into a wrong answer, and nothing reports an error.
 
-The teams who fix this today do it by hand: building custom eval harnesses, iterating on tool descriptions until selection accuracy climbs. One documented case took tool selection from 60% to 100% purely by rewriting descriptions. toolscore turns that loop into one command.
+The usual fix is by hand: write some test requests, change the descriptions, try again. toolscore turns that loop into one command.
 
 ## Install
 
