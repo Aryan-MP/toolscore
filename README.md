@@ -53,13 +53,10 @@ All of this was measured on 1 January 2027 through Claude Code, with one attempt
 You need Node 22.12 or later.
 
 ```bash
-git clone https://github.com/Aryan-MP/toolscore && cd toolscore
-npm ci && npm run build && npm link
-
-npm run demo      # offline, no key: a simple word matcher instead of a model
+npm install -g @aryan_mangod/toolscore
 ```
 
-Then your own server, with a real model:
+Your own server, with a real model:
 
 ```bash
 # With your Claude subscription, through Claude Code
@@ -72,7 +69,14 @@ toolscore scan --http https://example.com/mcp --header "Authorization: Bearer $T
 toolscore fix --stdio "node ./my-server.js" --provider claude-code
 ```
 
-The npm package and the release binaries are still the older 0.1.0, which works differently. Use the clone until 1.0 is released.
+To see it work first, without a key, run the demo from a clone. A simple word matcher takes the place of the model.
+
+```bash
+git clone https://github.com/Aryan-MP/toolscore && cd toolscore
+npm ci && npm run demo
+```
+
+No Node? There are [binaries](https://github.com/Aryan-MP/toolscore/releases/latest) for Linux, macOS and Windows, and [`install.sh`](install.sh) picks the right one for Linux and macOS and checks it. Version 1.0 works differently from 0.1, so don't compare their results.
 
 <details>
 <summary>What a scan prints (Haiku 5.5 on the demo server)</summary>
